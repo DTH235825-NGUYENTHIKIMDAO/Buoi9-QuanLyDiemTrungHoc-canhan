@@ -27,17 +27,22 @@ namespace QuanLyDiemTrungHoc.Forms
 
         private void OpenChildForm(Form childForm)
         {
-            if (pnlContent.Controls.Count > 0)
-            {
-                pnlContent.Controls[0].Dispose();
-            }
+            // 1. Xóa sạch mọi thứ đang có trong Panel
+            pnlContent.Controls.Clear();
+
             childForm.TopLevel = false;
             childForm.FormBorderStyle = FormBorderStyle.None;
             childForm.Dock = DockStyle.Fill;
+
+            // 2. Thêm Form mới vào
             pnlContent.Controls.Add(childForm);
             pnlContent.Tag = childForm;
+
             childForm.BringToFront();
             childForm.Show();
+
+            // 3. Ép Panel vẽ lại giao diện để không bị lặp hình
+            pnlContent.Refresh();
         }
 
         // --- SỰ KIỆN LOAD FORM CHÍNH ---
@@ -157,11 +162,13 @@ namespace QuanLyDiemTrungHoc.Forms
         private void mnuHocSinh_Click(object sender, EventArgs e)
         {
             OpenChildForm(new frmHocSinh()); // Nhớ tạo form frmHocSinh nhé
+            this.Text = "Quản lý điểm - [Học sinh]"; // Đổi tiêu đề thanh hệ thống
         }
 
         private void mnuGiaoVien_Click(object sender, EventArgs e)
         {
             OpenChildForm(new frmGiaoVien());
+            this.Text = "Quản lý điểm - [Giáo viên]";
         }
 
         private void mnuDangXuat_Click(object sender, EventArgs e)
@@ -186,10 +193,12 @@ namespace QuanLyDiemTrungHoc.Forms
                 // 4. Bật lại bảng đăng nhập để người khác vào
                 ThucHienDangNhap();
             }
+            this.Text = "Quản lý điểm"; // Trả lại tên gốc
         }
         private void mnuLop_Click(object sender, EventArgs e)
         {
             OpenChildForm(new frmLop());
+            this.Text = "Quản lý điểm - [Lớp học]";
         }
 
         private void mnuThoat_Click(object sender, EventArgs e)
@@ -207,13 +216,27 @@ namespace QuanLyDiemTrungHoc.Forms
             ThucHienDangNhap();
         }
         // Biến này dùng để hứng tên đăng nhập từ Form chính truyền sang
-       // public string TenDangNhapDangDung = "";
+        // public string TenDangNhapDangDung = "";
         private void menuDoiMatKhau_Click(object sender, EventArgs e)
         {
             frmDoiMatKhau frm = new frmDoiMatKhau();
             // Giả sử ở Form Main bạn lưu tên người dùng trong biến 'tenUser'
             frm.TenDangNhapDangDung = this.TenDangNhap;
             frm.ShowDialog();
+        }
+
+        private void mnuSoDiem_Click(object sender, EventArgs e)
+        {
+            OpenChildForm(new frmSoDiem());
+            // 2.Dòng này sẽ đổi chữ trên thanh tiêu đề phía trên cùng
+            this.Text = "Quản lý điểm - [Sổ điểm]";
+        }
+
+        private void mnuPhanCong_Click(object sender, EventArgs e)
+        {
+
+            OpenChildForm(new frmPhanCongGiangDay());
+            this.Text = "Quản lý điểm - [PhanCongGiangDay]";
         }
     }
 }

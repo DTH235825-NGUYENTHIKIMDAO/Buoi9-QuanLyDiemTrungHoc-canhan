@@ -45,7 +45,7 @@
             mnuGiaoVien = new ToolStripMenuItem();
             mnuHocSinh = new ToolStripMenuItem();
             mnuPhanCongCongTac = new ToolStripMenuItem();
-            menyPhanCong = new ToolStripMenuItem();
+            mnuPhanCong = new ToolStripMenuItem();
             mnuNghiepVu = new ToolStripMenuItem();
             mnuSoDiem = new ToolStripMenuItem();
             mnuKetQuaHocTap = new ToolStripMenuItem();
@@ -75,28 +75,28 @@
             // menuDangNhap
             // 
             menuDangNhap.Name = "menuDangNhap";
-            menuDangNhap.Size = new Size(224, 26);
+            menuDangNhap.Size = new Size(181, 26);
             menuDangNhap.Text = "Đăng nhập";
             menuDangNhap.Click += menuDangNhap_Click;
             // 
             // mnuDangXuat
             // 
             mnuDangXuat.Name = "mnuDangXuat";
-            mnuDangXuat.Size = new Size(224, 26);
+            mnuDangXuat.Size = new Size(181, 26);
             mnuDangXuat.Text = "Đăng xuất";
             mnuDangXuat.Click += mnuDangXuat_Click;
             // 
             // menuDoiMatKhau
             // 
             menuDoiMatKhau.Name = "menuDoiMatKhau";
-            menuDoiMatKhau.Size = new Size(224, 26);
+            menuDoiMatKhau.Size = new Size(181, 26);
             menuDoiMatKhau.Text = "Đổi mật khẩu";
             menuDoiMatKhau.Click += menuDoiMatKhau_Click;
             // 
             // mnuThoat
             // 
             mnuThoat.Name = "mnuThoat";
-            mnuThoat.Size = new Size(224, 26);
+            mnuThoat.Size = new Size(181, 26);
             mnuThoat.Text = "Thoát";
             mnuThoat.Click += mnuThoat_Click;
             // 
@@ -111,7 +111,7 @@
             // 
             mnuToChucTruongHoc.DropDownItems.AddRange(new ToolStripItem[] { menuNamHoc, menuKhoi, mnuLop, menuMonHoc, menuLoaiDiem });
             mnuToChucTruongHoc.Name = "mnuToChucTruongHoc";
-            mnuToChucTruongHoc.Size = new Size(222, 26);
+            mnuToChucTruongHoc.Size = new Size(224, 26);
             mnuToChucTruongHoc.Text = "Tổ chức trường học";
             // 
             // menuNamHoc
@@ -149,7 +149,7 @@
             // 
             mnuHoSoNhanSu.DropDownItems.AddRange(new ToolStripItem[] { mnuGiaoVien, mnuHocSinh });
             mnuHoSoNhanSu.Name = "mnuHoSoNhanSu";
-            mnuHoSoNhanSu.Size = new Size(222, 26);
+            mnuHoSoNhanSu.Size = new Size(224, 26);
             mnuHoSoNhanSu.Text = "Hồ sơ nhân sự";
             // 
             // mnuGiaoVien
@@ -168,16 +168,17 @@
             // 
             // mnuPhanCongCongTac
             // 
-            mnuPhanCongCongTac.DropDownItems.AddRange(new ToolStripItem[] { menyPhanCong });
+            mnuPhanCongCongTac.DropDownItems.AddRange(new ToolStripItem[] { mnuPhanCong });
             mnuPhanCongCongTac.Name = "mnuPhanCongCongTac";
-            mnuPhanCongCongTac.Size = new Size(222, 26);
+            mnuPhanCongCongTac.Size = new Size(224, 26);
             mnuPhanCongCongTac.Text = "Phân công công tác";
             // 
-            // menyPhanCong
+            // mnuPhanCong
             // 
-            menyPhanCong.Name = "menyPhanCong";
-            menyPhanCong.Size = new Size(231, 26);
-            menyPhanCong.Text = "Phân công giảng dạy";
+            mnuPhanCong.Name = "mnuPhanCong";
+            mnuPhanCong.Size = new Size(231, 26);
+            mnuPhanCong.Text = "Phân công giảng dạy";
+            mnuPhanCong.Click += mnuPhanCong_Click;
             // 
             // mnuNghiepVu
             // 
@@ -191,6 +192,7 @@
             mnuSoDiem.Name = "mnuSoDiem";
             mnuSoDiem.Size = new Size(197, 26);
             mnuSoDiem.Text = "Sổ điểm";
+            mnuSoDiem.Click += mnuSoDiem_Click;
             // 
             // mnuKetQuaHocTap
             // 
@@ -321,7 +323,7 @@
         private ToolStripMenuItem mnuGiaoVien;
         private ToolStripMenuItem mnuHocSinh;
         private ToolStripMenuItem mnuPhanCongCongTac;
-        private ToolStripMenuItem menyPhanCong;
+        private ToolStripMenuItem mnuPhanCong;
         private ToolStripMenuItem mnuNghiepVu;
         private ToolStripMenuItem mnuSoDiem;
         private ToolStripMenuItem mnuKetQuaHocTap;

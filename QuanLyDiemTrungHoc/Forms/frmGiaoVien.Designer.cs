@@ -36,6 +36,11 @@
             btnLuu = new Button();
             btnXoa = new Button();
             dataGridView = new DataGridView();
+            GiaoVienID = new DataGridViewTextBoxColumn();
+            HoTen = new DataGridViewTextBoxColumn();
+            SDT = new DataGridViewTextBoxColumn();
+            Email = new DataGridViewTextBoxColumn();
+            TenMon = new DataGridViewTextBoxColumn();
             groupBox2 = new GroupBox();
             btnSua = new Button();
             btnThem = new Button();
@@ -45,11 +50,6 @@
             label4 = new Label();
             txtEmail = new TextBox();
             txtSDT = new TextBox();
-            GiaoVienID = new DataGridViewTextBoxColumn();
-            HoTen = new DataGridViewTextBoxColumn();
-            SDT = new DataGridViewTextBoxColumn();
-            Email = new DataGridViewTextBoxColumn();
-            TenMon = new DataGridViewTextBoxColumn();
             ((System.ComponentModel.ISupportInitialize)dataGridView).BeginInit();
             groupBox2.SuspendLayout();
             groupBox1.SuspendLayout();
@@ -131,6 +131,7 @@
             // 
             dataGridView.AllowUserToAddRows = false;
             dataGridView.AllowUserToDeleteRows = false;
+            dataGridView.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             dataGridView.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dataGridView.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dataGridView.Columns.AddRange(new DataGridViewColumn[] { GiaoVienID, HoTen, SDT, Email, TenMon });
@@ -141,8 +142,44 @@
             dataGridView.Size = new Size(956, 234);
             dataGridView.TabIndex = 0;
             // 
+            // GiaoVienID
+            // 
+            GiaoVienID.DataPropertyName = "GiaoVienID";
+            GiaoVienID.HeaderText = "ID";
+            GiaoVienID.MinimumWidth = 6;
+            GiaoVienID.Name = "GiaoVienID";
+            // 
+            // HoTen
+            // 
+            HoTen.DataPropertyName = "HoTen";
+            HoTen.HeaderText = "Họ tên";
+            HoTen.MinimumWidth = 6;
+            HoTen.Name = "HoTen";
+            // 
+            // SDT
+            // 
+            SDT.DataPropertyName = "SDT";
+            SDT.HeaderText = "SDT";
+            SDT.MinimumWidth = 6;
+            SDT.Name = "SDT";
+            // 
+            // Email
+            // 
+            Email.DataPropertyName = "Email";
+            Email.HeaderText = "Email";
+            Email.MinimumWidth = 6;
+            Email.Name = "Email";
+            // 
+            // TenMon
+            // 
+            TenMon.DataPropertyName = "TenMon";
+            TenMon.HeaderText = "Chuyên Môn";
+            TenMon.MinimumWidth = 6;
+            TenMon.Name = "TenMon";
+            // 
             // groupBox2
             // 
+            groupBox2.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             groupBox2.Controls.Add(dataGridView);
             groupBox2.Location = new Point(6, 201);
             groupBox2.Name = "groupBox2";
@@ -193,6 +230,7 @@
             // 
             // groupBox1
             // 
+            groupBox1.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             groupBox1.Controls.Add(label4);
             groupBox1.Controls.Add(txtEmail);
             groupBox1.Controls.Add(txtSDT);
@@ -238,45 +276,11 @@
             txtSDT.Size = new Size(125, 27);
             txtSDT.TabIndex = 12;
             // 
-            // GiaoVienID
-            // 
-            GiaoVienID.DataPropertyName = "GiaoVienID";
-            GiaoVienID.HeaderText = "ID";
-            GiaoVienID.MinimumWidth = 6;
-            GiaoVienID.Name = "GiaoVienID";
-            // 
-            // HoTen
-            // 
-            HoTen.DataPropertyName = "HoTen";
-            HoTen.HeaderText = "Họ tên";
-            HoTen.MinimumWidth = 6;
-            HoTen.Name = "HoTen";
-            // 
-            // SDT
-            // 
-            SDT.DataPropertyName = "SDT";
-            SDT.HeaderText = "SDT";
-            SDT.MinimumWidth = 6;
-            SDT.Name = "SDT";
-            // 
-            // Email
-            // 
-            Email.DataPropertyName = "Email";
-            Email.HeaderText = "Email";
-            Email.MinimumWidth = 6;
-            Email.Name = "Email";
-            // 
-            // TenMon
-            // 
-            TenMon.DataPropertyName = "TenMon";
-            TenMon.HeaderText = "Chuyên Môn";
-            TenMon.MinimumWidth = 6;
-            TenMon.Name = "TenMon";
-            // 
             // frmGiaoVien
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
+            AutoScroll = true;
             ClientSize = new Size(981, 477);
             Controls.Add(groupBox2);
             Controls.Add(groupBox1);
