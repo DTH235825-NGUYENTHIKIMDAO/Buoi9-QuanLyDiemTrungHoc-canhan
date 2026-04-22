@@ -13,5 +13,8 @@ namespace QuanLyDiemTrungHoc
 
        // Lưu quyền: 1 là Admin, 2 là Giáo viên...
        public static int QuyenID = 1;
+
+        public static string VaiTro = "";    // Để so sánh == "HocSinh"
+        public static int HocSinhID = 0;    // Để truyền vào MaHS_HienTai
     }
 }

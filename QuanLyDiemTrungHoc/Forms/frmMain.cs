@@ -238,5 +238,26 @@ namespace QuanLyDiemTrungHoc.Forms
             OpenChildForm(new frmPhanCongGiangDay());
             this.Text = "Quản lý điểm - [PhanCongGiangDay]";
         }
+
+        private void mnuKetQuaHocTap_Click(object sender, EventArgs e)
+        {
+            // Sử dụng trực tiếp class UserSession
+            if (UserSession.VaiTro == "HocSinh")
+            {
+                frmKetQuaHocTap f = new frmKetQuaHocTap();
+                f.VaiTro = "HocSinh";
+                f.MaHS_HienTai = UserSession.HocSinhID; // Lấy ID đã lưu lúc đăng nhập
+                f.ShowDialog();
+            }
+            else
+            {
+                frmKetQuaHocTap f = new frmKetQuaHocTap();
+                f.VaiTro = "Admin";
+                f.ShowDialog();
+            }
+            //OpenChildForm(new frmKetQuaHocTap());
+            // 2.Dòng này sẽ đổi chữ trên thanh tiêu đề phía trên cùng
+            //this.Text = "Quản lý điểm - [Kết quả học tập]";
+        }
     }
 }

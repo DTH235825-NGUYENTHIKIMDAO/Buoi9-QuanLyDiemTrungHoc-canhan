@@ -28,18 +28,15 @@
         /// </summary>
         private void InitializeComponent()
         {
-            pnlFilterAdmin = new Panel();
             cboHocSinh = new ComboBox();
             cboLop = new ComboBox();
             cboKhoi = new ComboBox();
-            cboHocKy = new ComboBox();
             cboNamHoc = new ComboBox();
             label6 = new Label();
             label5 = new Label();
             label4 = new Label();
             label3 = new Label();
-            label2 = new Label();
-            label1 = new Label();
+            lblTieuDeChinh = new Label();
             lblHocKy = new Label();
             lblKhoi = new Label();
             lblLop = new Label();
@@ -61,35 +58,19 @@
             label9 = new Label();
             label8 = new Label();
             label7 = new Label();
-            pnlFilterAdmin.SuspendLayout();
+            pnlFilterAdmin = new Panel();
+            cboHocKy = new ComboBox();
+            lblNamHoc = new Label();
             ((System.ComponentModel.ISupportInitialize)dgvKetQua).BeginInit();
             panel1.SuspendLayout();
+            pnlFilterAdmin.SuspendLayout();
             SuspendLayout();
-            // 
-            // pnlFilterAdmin
-            // 
-            pnlFilterAdmin.Controls.Add(cboHocSinh);
-            pnlFilterAdmin.Controls.Add(cboLop);
-            pnlFilterAdmin.Controls.Add(cboKhoi);
-            pnlFilterAdmin.Controls.Add(cboHocKy);
-            pnlFilterAdmin.Controls.Add(cboNamHoc);
-            pnlFilterAdmin.Controls.Add(label6);
-            pnlFilterAdmin.Controls.Add(label5);
-            pnlFilterAdmin.Controls.Add(label4);
-            pnlFilterAdmin.Controls.Add(label3);
-            pnlFilterAdmin.Controls.Add(label2);
-            pnlFilterAdmin.Controls.Add(label1);
-            pnlFilterAdmin.Dock = DockStyle.Top;
-            pnlFilterAdmin.Location = new Point(0, 0);
-            pnlFilterAdmin.Name = "pnlFilterAdmin";
-            pnlFilterAdmin.Size = new Size(1006, 120);
-            pnlFilterAdmin.TabIndex = 0;
             // 
             // cboHocSinh
             // 
             cboHocSinh.Font = new Font("Times New Roman", 10.2F);
             cboHocSinh.FormattingEnabled = true;
-            cboHocSinh.Location = new Point(843, 66);
+            cboHocSinh.Location = new Point(843, 27);
             cboHocSinh.Name = "cboHocSinh";
             cboHocSinh.Size = new Size(151, 27);
             cboHocSinh.TabIndex = 10;
@@ -99,7 +80,7 @@
             // 
             cboLop.Font = new Font("Times New Roman", 10.2F);
             cboLop.FormattingEnabled = true;
-            cboLop.Location = new Point(628, 67);
+            cboLop.Location = new Point(622, 22);
             cboLop.Name = "cboLop";
             cboLop.Size = new Size(107, 27);
             cboLop.TabIndex = 9;
@@ -109,27 +90,17 @@
             // 
             cboKhoi.Font = new Font("Times New Roman", 10.2F);
             cboKhoi.FormattingEnabled = true;
-            cboKhoi.Location = new Point(443, 69);
+            cboKhoi.Location = new Point(421, 27);
             cboKhoi.Name = "cboKhoi";
             cboKhoi.Size = new Size(86, 27);
             cboKhoi.TabIndex = 8;
             cboKhoi.SelectedIndexChanged += cboKhoi_SelectedIndexChanged;
             // 
-            // cboHocKy
-            // 
-            cboHocKy.Font = new Font("Times New Roman", 10.2F);
-            cboHocKy.FormattingEnabled = true;
-            cboHocKy.Location = new Point(273, 67);
-            cboHocKy.Name = "cboHocKy";
-            cboHocKy.Size = new Size(91, 27);
-            cboHocKy.TabIndex = 7;
-            cboHocKy.SelectedIndexChanged += cboHocKy_SelectedIndexChanged;
-            // 
             // cboNamHoc
             // 
             cboNamHoc.Font = new Font("Times New Roman", 10.2F);
             cboNamHoc.FormattingEnabled = true;
-            cboNamHoc.Location = new Point(90, 69);
+            cboNamHoc.Location = new Point(82, 27);
             cboNamHoc.Name = "cboNamHoc";
             cboNamHoc.Size = new Size(88, 27);
             cboNamHoc.TabIndex = 6;
@@ -139,7 +110,7 @@
             // 
             label6.AutoSize = true;
             label6.Font = new Font("Times New Roman", 10.2F);
-            label6.Location = new Point(756, 70);
+            label6.Location = new Point(750, 30);
             label6.Name = "label6";
             label6.Size = new Size(75, 19);
             label6.TabIndex = 5;
@@ -149,7 +120,7 @@
             // 
             label5.AutoSize = true;
             label5.Font = new Font("Times New Roman", 10.2F);
-            label5.Location = new Point(564, 70);
+            label5.Location = new Point(562, 30);
             label5.Name = "label5";
             label5.Size = new Size(41, 19);
             label5.TabIndex = 4;
@@ -159,7 +130,7 @@
             // 
             label4.AutoSize = true;
             label4.Font = new Font("Times New Roman", 10.2F);
-            label4.Location = new Point(382, 70);
+            label4.Location = new Point(348, 30);
             label4.Name = "label4";
             label4.Size = new Size(48, 19);
             label4.TabIndex = 3;
@@ -169,31 +140,21 @@
             // 
             label3.AutoSize = true;
             label3.Font = new Font("Times New Roman", 10.2F);
-            label3.Location = new Point(195, 70);
+            label3.Location = new Point(167, 30);
             label3.Name = "label3";
             label3.Size = new Size(63, 19);
             label3.TabIndex = 2;
             label3.Text = "Học kỳ:";
             // 
-            // label2
+            // lblTieuDeChinh
             // 
-            label2.AutoSize = true;
-            label2.Font = new Font("Times New Roman", 10.2F);
-            label2.Location = new Point(12, 69);
-            label2.Name = "label2";
-            label2.Size = new Size(75, 19);
-            label2.TabIndex = 1;
-            label2.Text = "Năm học:";
-            // 
-            // label1
-            // 
-            label1.AutoSize = true;
-            label1.Font = new Font("Times New Roman", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            label1.Location = new Point(395, 10);
-            label1.Name = "label1";
-            label1.Size = new Size(193, 23);
-            label1.TabIndex = 0;
-            label1.Text = "KẾT QUẢ HỌC TẬP";
+            lblTieuDeChinh.AutoSize = true;
+            lblTieuDeChinh.Font = new Font("Times New Roman", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            lblTieuDeChinh.Location = new Point(382, 9);
+            lblTieuDeChinh.Name = "lblTieuDeChinh";
+            lblTieuDeChinh.Size = new Size(193, 23);
+            lblTieuDeChinh.TabIndex = 0;
+            lblTieuDeChinh.Text = "KẾT QUẢ HỌC TẬP";
             // 
             // lblHocKy
             // 
@@ -242,7 +203,7 @@
             dgvKetQua.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvKetQua.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dgvKetQua.Columns.AddRange(new DataGridViewColumn[] { STT, TenMon, TX1, TX2, GK, CK, Tbm });
-            dgvKetQua.Location = new Point(2, 187);
+            dgvKetQua.Location = new Point(0, 181);
             dgvKetQua.MultiSelect = false;
             dgvKetQua.Name = "dgvKetQua";
             dgvKetQua.RowHeadersWidth = 51;
@@ -393,44 +354,76 @@
             label7.TabIndex = 0;
             label7.Text = "Điểm trung bình môn:";
             // 
+            // pnlFilterAdmin
+            // 
+            pnlFilterAdmin.Controls.Add(cboHocKy);
+            pnlFilterAdmin.Controls.Add(lblNamHoc);
+            pnlFilterAdmin.Controls.Add(cboHocSinh);
+            pnlFilterAdmin.Controls.Add(cboNamHoc);
+            pnlFilterAdmin.Controls.Add(label6);
+            pnlFilterAdmin.Controls.Add(cboLop);
+            pnlFilterAdmin.Controls.Add(label5);
+            pnlFilterAdmin.Controls.Add(cboKhoi);
+            pnlFilterAdmin.Controls.Add(label4);
+            pnlFilterAdmin.Controls.Add(label3);
+            pnlFilterAdmin.Location = new Point(0, 36);
+            pnlFilterAdmin.Name = "pnlFilterAdmin";
+            pnlFilterAdmin.Size = new Size(1006, 74);
+            pnlFilterAdmin.TabIndex = 16;
+            // 
+            // cboHocKy
+            // 
+            cboHocKy.FormattingEnabled = true;
+            cboHocKy.Location = new Point(236, 26);
+            cboHocKy.Name = "cboHocKy";
+            cboHocKy.Size = new Size(68, 28);
+            cboHocKy.TabIndex = 12;
+            // 
+            // lblNamHoc
+            // 
+            lblNamHoc.AutoSize = true;
+            lblNamHoc.Font = new Font("Times New Roman", 10.2F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            lblNamHoc.Location = new Point(3, 30);
+            lblNamHoc.Name = "lblNamHoc";
+            lblNamHoc.Size = new Size(75, 19);
+            lblNamHoc.TabIndex = 11;
+            lblNamHoc.Text = "Năm học:";
+            // 
             // frmKetQuaHocTap
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1006, 477);
+            Controls.Add(pnlFilterAdmin);
             Controls.Add(panel1);
             Controls.Add(lblHocKy);
             Controls.Add(lblHoTen);
             Controls.Add(lblKhoi);
             Controls.Add(dgvKetQua);
-            Controls.Add(pnlFilterAdmin);
             Controls.Add(lblLop);
+            Controls.Add(lblTieuDeChinh);
             Name = "frmKetQuaHocTap";
             Text = "Kết Quả Học Tập";
             Load += frmKetQuaHocTap_Load;
-            pnlFilterAdmin.ResumeLayout(false);
-            pnlFilterAdmin.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)dgvKetQua).EndInit();
             panel1.ResumeLayout(false);
             panel1.PerformLayout();
+            pnlFilterAdmin.ResumeLayout(false);
+            pnlFilterAdmin.PerformLayout();
             ResumeLayout(false);
             PerformLayout();
         }
 
         #endregion
-
-        private Panel pnlFilterAdmin;
-        private Label label1;
+        private Label lblTieuDeChinh;
         private ComboBox cboHocSinh;
         private ComboBox cboLop;
         private ComboBox cboKhoi;
-        private ComboBox cboHocKy;
         private ComboBox cboNamHoc;
         private Label label6;
         private Label label5;
         private Label label4;
         private Label label3;
-        private Label label2;
         private Label lblHocKy;
         private Label lblKhoi;
         private Label lblLop;
@@ -452,5 +445,8 @@
         private DataGridViewTextBoxColumn GK;
         private DataGridViewTextBoxColumn CK;
         private DataGridViewTextBoxColumn Tbm;
+        private Panel pnlFilterAdmin;
+        private Label lblNamHoc;
+        private ComboBox cboHocKy;
     }
 }

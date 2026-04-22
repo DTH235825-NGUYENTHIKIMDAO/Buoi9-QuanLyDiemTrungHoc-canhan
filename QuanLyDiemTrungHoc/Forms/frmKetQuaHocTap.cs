@@ -29,28 +29,40 @@ namespace QuanLyDiemTrungHoc.Forms
 
         private void frmKetQuaHocTap_Load(object sender, EventArgs e)
         {
-            // Thiết kế bảng điểm tự dãn "bự"
             dgvKetQua.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvKetQua.ReadOnly = true;
 
-            // Load dữ liệu ban đầu cho các ComboBox (Năm học, Học kỳ...)
             LoadComboBoxData();
+            // Đảm bảo tiêu đề luôn hiện
+            lblTieuDeChinh.Visible = true;
+            lblTieuDeChinh.Text = "KẾT QUẢ HỌC TẬP";
 
             if (VaiTro == "HocSinh")
             {
-                // Nếu là học sinh: Ẩn các ô chọn Lớp/Học sinh
-                pnlFilterAdmin.Visible = false; // Panel chứa các cbo chọn lớp
+                pnlFilterAdmin.Visible = false;
 
-                // Hiển thị thông tin lên 4 label cá nhân
-                HienThiThongTinHocSinh(MaHS_HienTai);
+                btnXuatExcel.Visible = false; // Tên nút Xuất của bạn
+                btnInPhieu.Visible = false;   // Tên nút In phiếu của bạn
+                // 1. Tìm thông tin học sinh dựa vào ID đã truyền sang
+                var hs = context.HocSinh
+                 .Include(x => x.Lop)          // Lấy thông tin Lớp
+                 .ThenInclude(l => l.Khoi)     // Lấy tiếp thông tin Khối của Lớp đó
+                 .FirstOrDefault(x => x.HocSinhID == MaHS_HienTai);
+                if (hs != null && hs.Lop != null && hs.Lop.Khoi != null)
+                {
+                    lblHoTen.Text = "Họ tên: " + hs.HoTen;
+                    lblLop.Text = "Lớp: " + hs.Lop.TenLop;
 
-                // Load điểm & hạnh kiểm cho học sinh này (mặc định HK mới nhất)
+                    // PHẢI SỬA CHÍNH XÁC NHƯ THẾ NÀY:
+                    lblKhoi.Text = "Khối: " + hs.Lop.Khoi.TenKhoi;
+                }
                 LoadDiemVaHanhKiem(MaHS_HienTai, 1);
             }
             else
             {
-                // Nếu là Admin: Hiện bộ lọc, ẩn label cá nhân
+                // Nếu là Admin: Ẩn các label thông tin cá nhân đi để hiện bộ lọc ComboBox
                 lblHoTen.Visible = lblLop.Visible = lblKhoi.Visible = lblHocKy.Visible = false;
+                pnlFilterAdmin.Visible = true;
             }
         }
 
@@ -127,13 +139,11 @@ namespace QuanLyDiemTrungHoc.Forms
                 {
                     // Nếu chưa đủ môn, hiển thị thông báo hoặc để trống
                     lblDiemTBHK.Text = "Chưa đủ môn";
+                    lblHanhKiem.Text = "Chờ tổng kết";
+                    txtNhanXet.Text = "Chưa có nhận xét (do chưa đủ điểm môn học)";
                 }
             }
-            else
-            {
-                lblHanhKiem.Text = "Chưa có";
-                txtNhanXet.Text = "";
-            }
+            
         }
 
 
@@ -141,12 +151,20 @@ namespace QuanLyDiemTrungHoc.Forms
         // 3. Hàm hiển thị thông tin tĩnh lên các Label (label7-10)
         private void HienThiThongTinHocSinh(int hsID)
         {
-            var hs = context.HocSinh.FirstOrDefault(x => x.HocSinhID == hsID);
-            if (hs != null)
+            // Phải nạp kèm bảng Lop và Khoi thì mới có dữ liệu để hiển thị
+            var hs = context.HocSinh
+                            .Include(x => x.Lop)
+                            .ThenInclude(l => l.Khoi)
+                            .FirstOrDefault(x => x.HocSinhID == hsID);
+
+            if (hs != null && hs.Lop != null && hs.Lop.Khoi != null)
             {
                 lblHoTen.Text = "Họ tên: " + hs.HoTen;
                 lblLop.Text = "Lớp: " + hs.Lop.TenLop;
-                lblKhoi.Text = "Khối: " + hs.Lop.Khoi;
+
+                // SỬA THÀNH: .TenKhoi
+                lblKhoi.Text = "Khối: " + hs.Lop.Khoi.TenKhoi;
+
                 lblHocKy.Text = "Học kỳ: " + (cboHocKy.Text != "" ? cboHocKy.Text : "1");
             }
         }
