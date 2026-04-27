@@ -24,23 +24,30 @@ namespace QuanLyDiemTrungHoc.Forms
 
         private void BatTatChucNang(bool giaTri)
         {
-            // bật/tắt nút Lưu - Hủy
+            // Bật/tắt nút
             btnLuu.Enabled = giaTri;
             btnHuyBo.Enabled = giaTri;
-
-            // bật/tắt ô nhập
-            txtHoTen.Enabled = giaTri;
-            dtpNgaySinh.Enabled = giaTri;
-            txtDiaChi.Enabled = giaTri;
-            txtTrangThaiHoc.Enabled = giaTri;
-            cboLop.Enabled = giaTri;
-            radNam.Enabled = giaTri;
-            radNu.Enabled = giaTri;
-
-            // bật/tắt nút chức năng
             btnThem.Enabled = !giaTri;
             btnSua.Enabled = !giaTri;
             btnXoa.Enabled = !giaTri;
+
+            // Bật/tắt ô nhập
+            txtHoTen.ReadOnly = !giaTri; // Nên dùng ReadOnly thay vì Enabled để người dùng vẫn copy được text
+            dtpNgaySinh.Enabled = true;
+            txtDiaChi.ReadOnly = !giaTri;
+            txtTrangThaiHoc.ReadOnly = !giaTri;
+            cboLop.Enabled = true;
+            radNam.Enabled = true;
+            radNu.Enabled = true;
+
+            // QUAN TRỌNG: Nếu đang ở chế độ nhập (giaTri = true), tạm ngắt Binding
+            if (giaTri)
+            {
+                txtHoTen.DataBindings.Clear();
+                txtDiaChi.DataBindings.Clear();
+                txtTrangThaiHoc.DataBindings.Clear();
+                dtpNgaySinh.DataBindings.Clear();
+            }
         }
         private void frmHocSinh_Load(object sender, EventArgs e)
         {
@@ -229,10 +236,10 @@ namespace QuanLyDiemTrungHoc.Forms
             frmHocSinh_Load(sender, e);
         }
 
-        private void btnThoat_Click(object sender, EventArgs e)
-        {
-            this.Close();
-        }
+        //private void btnThoat_Click(object sender, EventArgs e)
+        //{
+            //this.Close();
+        //}
 
         private void groupBox1_Enter(object sender, EventArgs e)
         {
@@ -264,6 +271,11 @@ namespace QuanLyDiemTrungHoc.Forms
                 x.TrangThaiHoc,
                 TenLop = x.Lop.TenLop
             }).ToList();
+        }
+
+        private void btnThoat_Click_1(object sender, EventArgs e)
+        {
+            this.Close();   
         }
     }
 }

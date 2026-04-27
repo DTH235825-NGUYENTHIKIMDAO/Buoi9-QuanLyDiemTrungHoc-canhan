@@ -109,7 +109,7 @@ namespace QuanLyDiemTrungHoc.Forms
         public void ChuaDangNhap()
         {
             mnuQuanLy.Enabled = false;
-            mnuNghiepVu.Enabled = false;
+            mnuBaoCao.Enabled = false;
             mnuBaoCao.Enabled = false;
             lblNguoiDung.Text = "Chưa đăng nhập";
         }
@@ -117,7 +117,7 @@ namespace QuanLyDiemTrungHoc.Forms
         public void QuyenAdmin()
         {
             mnuQuanLy.Enabled = true;
-            mnuNghiepVu.Enabled = true;
+            mnuBaoCao.Enabled = true;
             mnuBaoCao.Enabled = true;
             lblNguoiDung.Text = "Chào: " + hoVaTenNguoiDung;
             lblQuyen.Text = "Vai trò: Quản trị";
@@ -132,7 +132,7 @@ namespace QuanLyDiemTrungHoc.Forms
             mnuPhanCongCongTac.Visible = true;  // Hiện để xem lịch dạy
 
             // 2. Menu Nghiệp vụ: Cho phép vào nhập điểm/xem kết quả
-            mnuNghiepVu.Enabled = true;
+            mnuBaoCao.Enabled = true;
 
             lblQuyen.Text = "Vai trò: Giáo viên";
         }
@@ -143,7 +143,7 @@ namespace QuanLyDiemTrungHoc.Forms
             mnuQuanLy.Enabled = false;
 
             // 2. Menu Nghiệp vụ: Chỉ để lại Kết quả học tập
-            mnuNghiepVu.Enabled = true;
+            mnuBaoCao.Enabled = true;
             // Giả sử trong Nghiệp vụ có: Nhập điểm, Kết quả học tập...
             mnuSoDiem.Visible = false;       // Học sinh không được nhập điểm
             mnuKetQuaHocTap.Visible = true;    // Hiện để học sinh xem điểm mình
@@ -241,23 +241,44 @@ namespace QuanLyDiemTrungHoc.Forms
 
         private void mnuKetQuaHocTap_Click(object sender, EventArgs e)
         {
-            // Sử dụng trực tiếp class UserSession
+            frmKetQuaHocTap f = new frmKetQuaHocTap();
+
+            // 1. Gán các giá trị phân quyền
             if (UserSession.VaiTro == "HocSinh")
             {
-                frmKetQuaHocTap f = new frmKetQuaHocTap();
                 f.VaiTro = "HocSinh";
-                f.MaHS_HienTai = UserSession.HocSinhID; // Lấy ID đã lưu lúc đăng nhập
-                f.ShowDialog();
+                f.MaHS_HienTai = UserSession.HocSinhID;
             }
             else
             {
-                frmKetQuaHocTap f = new frmKetQuaHocTap();
                 f.VaiTro = "Admin";
-                f.ShowDialog();
             }
-            //OpenChildForm(new frmKetQuaHocTap());
-            // 2.Dòng này sẽ đổi chữ trên thanh tiêu đề phía trên cùng
-            //this.Text = "Quản lý điểm - [Kết quả học tập]";
+
+            // 2. Lệnh để Form hiện vào vùng trống giữa màn hình
+            f.TopLevel = false;
+            f.FormBorderStyle = FormBorderStyle.None;
+            f.Dock = DockStyle.Fill;
+
+            // Thêm Form vào Panel chính (thường đặt tên là pnContent hoặc tương tự)
+            // Nếu bạn chưa có Panel, hãy kéo 1 Panel vào vùng trống của Form chính
+            this.Controls.Add(f);
+            f.BringToFront();
+            f.Show();
+
+            // 3. Đổi chữ trên thanh tiêu đề
+            this.Text = "Quản lý điểm - [Kết quả học tập]";
+        }
+
+        private void mnuMonHoc_Click(object sender, EventArgs e)
+        {
+            OpenChildForm(new frmMonHoc());
+            this.Text = "Quản lý điểm - [Môn học]";
+        }
+
+        private void mnuKhoi_Click(object sender, EventArgs e)
+        {
+            OpenChildForm(new frmKhoi());
+            this.Text = "Quản lý điểm - [Khối]";
         }
     }
 }

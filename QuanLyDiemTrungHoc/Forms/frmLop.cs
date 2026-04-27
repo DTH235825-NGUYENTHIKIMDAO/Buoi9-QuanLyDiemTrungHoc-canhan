@@ -184,7 +184,7 @@ namespace QuanLyDiemTrungHoc.Forms
 
         private void btnThoat_Click(object sender, EventArgs e)
         {
-            Application.Exit();
+            this.Close ();
         }
 
         private void dataGridView_RowEnter(object sender, DataGridViewCellEventArgs e)

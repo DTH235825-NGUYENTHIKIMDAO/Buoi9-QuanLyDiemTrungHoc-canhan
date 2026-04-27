@@ -167,10 +167,11 @@
             dataGridView.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dataGridView.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dataGridView.Columns.AddRange(new DataGridViewColumn[] { MonHocID, TenMon });
-            dataGridView.Location = new Point(6, 26);
+            dataGridView.Dock = DockStyle.Fill;
+            dataGridView.Location = new Point(3, 23);
             dataGridView.Name = "dataGridView";
             dataGridView.RowHeadersWidth = 51;
-            dataGridView.Size = new Size(957, 234);
+            dataGridView.Size = new Size(962, 240);
             dataGridView.TabIndex = 0;
             // 
             // MonHocID
@@ -191,6 +192,7 @@
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
+            AutoScroll = true;
             ClientSize = new Size(981, 477);
             Controls.Add(groupBox1);
             Controls.Add(groupBox2);

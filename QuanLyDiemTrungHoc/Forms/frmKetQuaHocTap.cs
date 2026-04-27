@@ -11,6 +11,7 @@ using System.Windows.Forms;
 using Microsoft.EntityFrameworkCore;
 using ClosedXML.Excel;
 using System.IO;
+using System.Diagnostics;
 
 namespace QuanLyDiemTrungHoc.Forms
 {
@@ -40,29 +41,36 @@ namespace QuanLyDiemTrungHoc.Forms
             if (VaiTro == "HocSinh")
             {
                 pnlFilterAdmin.Visible = false;
+                btnXuatExcel.Visible = false;
+                btnInPhieu.Visible = false;
 
-                btnXuatExcel.Visible = false; // Tên nút Xuất của bạn
-                btnInPhieu.Visible = false;   // Tên nút In phiếu của bạn
-                // 1. Tìm thông tin học sinh dựa vào ID đã truyền sang
+                // Chỉ tìm học sinh khi thực sự là vai trò Học sinh
                 var hs = context.HocSinh
-                 .Include(x => x.Lop)          // Lấy thông tin Lớp
-                 .ThenInclude(l => l.Khoi)     // Lấy tiếp thông tin Khối của Lớp đó
-                 .FirstOrDefault(x => x.HocSinhID == MaHS_HienTai);
-                if (hs != null && hs.Lop != null && hs.Lop.Khoi != null)
+                         .Include(x => x.Lop)
+                         .ThenInclude(l => l.Khoi)
+                         .FirstOrDefault(x => x.HocSinhID == MaHS_HienTai);
+
+                if (hs != null)
                 {
                     lblHoTen.Text = "Họ tên: " + hs.HoTen;
-                    lblLop.Text = "Lớp: " + hs.Lop.TenLop;
+                    lblLop.Text = "Lớp: " + hs.Lop?.TenLop;
+                    lblKhoi.Text = "Khối: " + hs.Lop?.Khoi?.TenKhoi;
 
-                    // PHẢI SỬA CHÍNH XÁC NHƯ THẾ NÀY:
-                    lblKhoi.Text = "Khối: " + hs.Lop.Khoi.TenKhoi;
+                    lblHoTen.Visible = lblLop.Visible = lblKhoi.Visible = true;
                 }
                 LoadDiemVaHanhKiem(MaHS_HienTai, 1);
             }
-            else
+            else // Dành cho Admin và Giáo viên
             {
-                // Nếu là Admin: Ẩn các label thông tin cá nhân đi để hiện bộ lọc ComboBox
-                lblHoTen.Visible = lblLop.Visible = lblKhoi.Visible = lblHocKy.Visible = false;
                 pnlFilterAdmin.Visible = true;
+                btnXuatExcel.Visible = true; // Hiện lại nút cho Admin
+                btnInPhieu.Visible = true;
+
+                // Ẩn các nhãn thông tin cá nhân vì Admin sẽ chọn qua ComboBox
+                lblHoTen.Visible = lblLop.Visible = lblKhoi.Visible = lblHocKy.Visible = false;
+
+                // TUYỆT ĐỐI KHÔNG viết code liên quan đến biến 'hs' ở đây 
+                // vì lúc này không có học sinh nào được chọn mặc định.
             }
         }
 
@@ -85,8 +93,8 @@ namespace QuanLyDiemTrungHoc.Forms
                     // Giả sử trong DB của bạn: 1=Miệng, 2=15p, 3=Giữa Kỳ, 4=Cuối Kỳ
                     var m = g.FirstOrDefault(x => x.LoaiDiemID == 1)?.DiemSo; // Kiểm tra số 1 này
                     var d15 = g.FirstOrDefault(x => x.LoaiDiemID == 2)?.DiemSo; // Kiểm tra số 2 này
-                    var gk = g.FirstOrDefault(x => x.LoaiDiemID == 3)?.DiemSo;  // Kiểm tra số 3 này
-                    var ck = g.FirstOrDefault(x => x.LoaiDiemID == 4)?.DiemSo;  // Kiểm tra số 4 này
+                    var gk = g.FirstOrDefault(x => x.LoaiDiemID == 4)?.DiemSo;  // Kiểm tra số 3 này
+                    var ck = g.FirstOrDefault(x => x.LoaiDiemID == 5)?.DiemSo;  // Kiểm tra số 4 này
 
                     // Tính trung bình môn (Tbm)
                     double tbm = 0;
@@ -143,7 +151,7 @@ namespace QuanLyDiemTrungHoc.Forms
                     txtNhanXet.Text = "Chưa có nhận xét (do chưa đủ điểm môn học)";
                 }
             }
-            
+
         }
 
 
@@ -151,6 +159,7 @@ namespace QuanLyDiemTrungHoc.Forms
         // 3. Hàm hiển thị thông tin tĩnh lên các Label (label7-10)
         private void HienThiThongTinHocSinh(int hsID)
         {
+
             // Phải nạp kèm bảng Lop và Khoi thì mới có dữ liệu để hiển thị
             var hs = context.HocSinh
                             .Include(x => x.Lop)
@@ -256,15 +265,15 @@ namespace QuanLyDiemTrungHoc.Forms
 
         private void cboHocSinh_SelectedIndexChanged(object sender, EventArgs e)
         {
-            // Kiểm tra xem đã chọn được ID học sinh chưa
-            if (cboHocSinh.SelectedValue is int maHS)
+            // Sử dụng 'as' hoặc ép kiểu an toàn
+            if (cboHocSinh.SelectedValue != null && int.TryParse(cboHocSinh.SelectedValue.ToString(), out int maHS))
             {
-                // Lấy mã học kỳ đang chọn (mặc định là 1 nếu chưa chọn)
-                int maHK = (cboHocKy.SelectedValue is int hkID) ? hkID : 1;
-
-                // Cập nhật thông tin cá nhân và bảng điểm
-                HienThiThongTinHocSinh(maHS);
-                LoadDiemVaHanhKiem(maHS, maHK);
+                if (maHS > 0)
+                {
+                    int maHK = (cboHocKy.SelectedValue is int hkID) ? hkID : 1;
+                    HienThiThongTinHocSinh(maHS);
+                    LoadDiemVaHanhKiem(maHS, maHK);
+                }
             }
         }
         private void CapNhatDuLieu()
@@ -354,6 +363,130 @@ namespace QuanLyDiemTrungHoc.Forms
         private void btnXuatExcel_Click(object sender, EventArgs e)
         {
             XuatKetQuaHocTap();
+        }
+
+        private void btnInPhieu_Click(object sender, EventArgs e)
+        {
+            // 1. Khởi tạo đường dẫn lưu file tạm
+            string path = Path.Combine(Path.GetTempPath(), "PhieuKetQuaHocTap.xlsx");
+
+            using (var workbook = new XLWorkbook())
+            {
+                var ws = workbook.Worksheets.Add("KetQua");
+
+                // --- PHẦN HEADER (Tên trường & Tiêu đề) ---
+                ws.Cell("A1").Value = "SỞ GIÁO DỤC VÀ ĐÀO TẠO ...........";
+                ws.Cell("A2").Value = "TRƯỜNG THPT ...................................";
+                ws.Range("A1:A2").Style.Font.FontSize = 10;
+
+                var title = ws.Cell("A4");
+                title.Value = "PHIẾU KẾT QUẢ HỌC TẬP";
+                title.Style.Font.Bold = true;
+                title.Style.Font.FontSize = 16;
+                title.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                // Merge tiêu đề theo số lượng cột của Grid (ví dụ 8 cột)
+                ws.Range(4, 1, 4, 8).Merge();
+
+                // --- PHẦN THÔNG TIN HỌC SINH (Lấy từ các ComboBox trên Form) ---
+                ws.Cell("A6").Value = "Họ và tên học sinh:";
+                ws.Cell("B6").Value = cboHocSinh.Text; // Tên học sinh
+                ws.Cell("B6").Style.Font.Bold = true;
+
+                ws.Cell("E6").Value = "Lớp:";
+                ws.Cell("F6").Value = cboLop.Text;
+
+                ws.Cell("A7").Value = "Năm học:";
+                ws.Cell("B7").Value = cboNamHoc.Text;
+
+                ws.Cell("E7").Value = "Học kỳ:";
+                ws.Cell("F7").Value = cboHocKy.Text;
+
+                // --- PHẦN BẢNG ĐIỂM (Header bảng) ---
+                int startRow = 9;
+                // Tạo tiêu đề cột từ DataGridView
+                for (int i = 0; i < dgvKetQua.Columns.Count; i++)
+                {
+                    var cell = ws.Cell(startRow, i + 1);
+                    cell.Value = dgvKetQua.Columns[i].HeaderText;
+                    cell.Style.Font.Bold = true;
+                    cell.Style.Fill.BackgroundColor = XLColor.LightGray;
+                    cell.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                    cell.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                }
+
+                // --- ĐỔ DỮ LIỆU ĐIỂM ---
+                for (int i = 0; i < dgvKetQua.Rows.Count; i++)
+                {
+                    for (int j = 0; j < dgvKetQua.Columns.Count; j++)
+                    {
+                        var cell = ws.Cell(i + startRow + 1, j + 1);
+                        cell.Value = dgvKetQua.Rows[i].Cells[j].Value?.ToString();
+                        cell.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+
+                        // Căn giữa cho các cột điểm số
+                        if (j >= 2) cell.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                    }
+                }
+
+                // --- PHẦN TỔNG KẾT (Dưới bảng) ---
+                int lastRow = dgvKetQua.Rows.Count + startRow + 2;
+                ws.Cell(lastRow, 1).Value = "Điểm trung bình học kỳ:";
+                ws.Cell(lastRow, 3).Value = lblDiemTBHK.Text; // Label hiện ĐTB của bạn
+                ws.Cell(lastRow, 3).Style.Font.Bold = true;
+
+                ws.Cell(lastRow + 1, 1).Value = "Hạnh kiểm:";
+                ws.Cell(lastRow + 1, 3).Value = lblHanhKiem.Text;
+
+                // --- PHẦN CHỮ KÝ ---
+                int signRow = lastRow + 3;
+                ws.Cell(signRow, 6).Value = "........, Ngày.... tháng.... năm 20...";
+                ws.Cell(signRow, 6).Style.Font.Italic = true;
+
+                ws.Cell(signRow + 1, 2).Value = "PHỤ HUYNH HỌC SINH";
+                ws.Cell(signRow + 1, 6).Value = "GIÁO VIÊN CHỦ NHIỆM";
+                ws.Range(signRow + 1, 2, signRow + 1, 3).Merge();
+                ws.Range(signRow + 1, 6, signRow + 1, 8).Merge();
+                ws.Range(signRow + 1, 2, signRow + 1, 8).Style.Font.Bold = true;
+                ws.Range(signRow + 1, 2, signRow + 1, 8).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+
+                // Tự động căn chỉnh độ rộng cột
+                ws.Columns().AdjustToContents();
+
+                // 2. Lưu và mở file
+                workbook.SaveAs(path);
+                Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
+            }
+        }
+
+        private void btnThoat_Click(object sender, EventArgs e)
+        {
+            this.Close();
+        }
+
+        private void dgvKetQua_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
+        {
+            if (e.RowIndex < 0 || e.Value == null) return;
+
+            // Kiểm tra tên môn học ở dòng hiện tại
+            var tenMon = dgvKetQua.Rows[e.RowIndex].Cells["TenMon"].Value?.ToString();
+
+            // Danh sách các môn tính bằng nhận xét
+            string[] monNhanXet = { "Giáo dục thể chất", "Giáo dục quốc phòng và an ninh", "Hoạt động trải nghiệm" };
+
+            if (monNhanXet.Contains(tenMon))
+            {
+                // Các cột cần chuyển đổi (TX1, TX2, GK, CK, Tbm)
+                string[] columnsToFormat = { "TX1", "TX2", "GK", "CK", "Tbm" };
+
+                if (columnsToFormat.Contains(dgvKetQua.Columns[e.ColumnIndex].Name))
+                {
+                    if (double.TryParse(e.Value.ToString(), out double diem))
+                    {
+                        e.Value = (diem >= 5) ? "Đạt" : "Chưa đạt";
+                        e.FormattingApplied = true;
+                    }
+                }
+            }
         }
     }
 

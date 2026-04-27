@@ -426,7 +426,6 @@ INSERT INTO LoaiDiem (TenLoaiDiem, HeSo)
 VALUES
 (N'Miệng', 1),
 (N'15 phút', 1),
-(N'1 tiết', 2),
 (N'Giữa kỳ', 2),
 (N'Cuối kỳ', 3);
 
@@ -435,38 +434,35 @@ VALUES
 -- Toán - học sinh 1
 (1, 1, 1, 1, 9, GETDATE()),  -- miệng
 (1, 1, 2, 1, 7, GETDATE()),  -- 15p
-(1, 1, 3, 1, 8.5, GETDATE()),-- 1 tiết
-(1, 1, 4, 1, 7, GETDATE()),  -- giữa kỳ
-(1, 1, 5, 1, 8, GETDATE()),  -- cuối kỳ
+(1, 1, 3, 1, 8.5, GETDATE()),-- giữa kỳ
+(1, 1, 4, 1, 7, GETDATE()),  -- cuối kỳ
+
 
 -- Toán - học sinh 2
 (2, 1, 1, 1, 7.5, GETDATE()),
 (2, 1, 2, 1, 5, GETDATE()),
 (2, 1, 3, 1, 8.5, GETDATE()),
 (2, 1, 4, 1, 7, GETDATE()),
-(2, 1, 5, 1, 6.5, GETDATE()),
+
 
 
 -- Toán
 (3,1,1,1,8,GETDATE()),
 (3,1,2,1,7.8,GETDATE()),
 (3,1,3,1,7.5,GETDATE()),
-(3,1,4,1,6,GETDATE()),
-(3,1,5,1,8.5,GETDATE()),
+(3,1,4,1,8,GETDATE()),
 
 -- Văn
 (2,2,1,1,9,GETDATE()),
 (2,2,2,1,7.5,GETDATE()),
 (2,2,3,1,6,GETDATE()),
-(2,2,4,1,5,GETDATE()),
-(2,2,5,1,6.5,GETDATE()),
+(2,2,4,1,7.5,GETDATE()),
 
 -- Lý
 (2,6,1,1,8,GETDATE()),
 (2,6,2,1,6.5,GETDATE()),
 (2,6,3,1,8.5,GETDATE()),
-(2,6,4,1,7,GETDATE()),
-(2,6,5,1,7.5,GETDATE());
+(2,6,4,1,7,GETDATE());
 
 INSERT INTO Ketquarenluyen (HocSinhID, HocKyID, LoaiHanhKiem, NhanXet)
 VALUES
@@ -495,6 +491,7 @@ SELECT * FROM Lop
 SELECT * FROM HocSinh
 SELECT * FROM MonHoc
 SELECT * FROM LoaiDiem
+SELECT * FROM Diem
 
 SELECT * FROM PhanCongGiangDay
 SELECT * FROM GiaoVien

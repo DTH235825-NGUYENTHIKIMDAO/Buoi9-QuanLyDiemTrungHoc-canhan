@@ -25,6 +25,8 @@ public partial class frmSoDiem : Form
     {
         InitializeComponent();
         this.DoubleBuffered = true; // Giúp vẽ giao diện mượt hơn, không bị lặp hình
+                                    // Đăng ký sự kiện định dạng hiển thị để đổi số 10 -> "Đạt"
+        dgvNhapDiem.CellFormatting += dgvNhapDiem_CellFormatting;
     }
 
     private void frmSoDiem_Load(object sender, EventArgs e)
@@ -33,6 +35,15 @@ public partial class frmSoDiem : Form
         isLoaded = true; // Chỉ cho phép chạy LoadDiem sau khi combo đã nạp xong
         LoadDiem();
     }
+
+    // Kiểm tra xem môn đang chọn có phải môn nhận xét không
+    private bool IsMonNhanXet()
+    {
+        string tenMon = cboMonHoc.Text;
+        string[] cacMon = { "Giáo dục thể chất", "Giáo dục quốc phòng và an ninh", "Hoạt động trải nghiệm, hướng nghiệp", "Nội dung giáo dục địa phương" };
+        return cacMon.Contains(tenMon);
+    }
+
     // Đặt hàm này nằm ngoài các sự kiện khác, bên trong class Form
     private void HienThiGiaoVien()
     {
@@ -107,9 +118,9 @@ public partial class frmSoDiem : Form
 
     private void LoadDiem()
     {
-        if (!isLoaded) return; // Chặn lỗi Null khi form mới hiện
+        if (!isLoaded) return;
         if (cboLop.SelectedValue == null || cboMonHoc.SelectedValue == null || cboHocKy.SelectedValue == null) return;
-        // Tắt chế độ tự sinh cột để dùng các cột bạn đã tạo sẵn trong Designer
+
         dgvNhapDiem.AutoGenerateColumns = false;
 
         try
@@ -117,56 +128,30 @@ public partial class frmSoDiem : Form
             int lopID = Convert.ToInt32(cboLop.SelectedValue);
             int monID = Convert.ToInt32(cboMonHoc.SelectedValue);
             int hkID = Convert.ToInt32(cboHocKy.SelectedValue);
-            // BƯỚC 1: Lấy danh sách học sinh của lớp đó về RAM (.ToList)
-            var dsHocSinhRaw = context.HocSinh
-                .Where(h => h.LopID == lopID)
-                .ToList();
 
-            // BƯỚC 2: Lấy TOÀN BỘ điểm của môn/học kỳ đó về RAM (.ToList)
-            var dsDiemRaw = context.Diem
-                .Where(d => d.MonHocID == monID && d.HocKyID == hkID)
-                .ToList();
+            var dsHocSinhRaw = context.HocSinh.Where(h => h.LopID == lopID).ToList();
+            var dsDiemRaw = context.Diem.Where(d => d.MonHocID == monID && d.HocKyID == hkID).ToList();
 
-            // BƯỚC 3: Kết hợp dữ liệu và tính toán Tbm
             var result = dsHocSinhRaw.Select((h, index) =>
             {
-                // Lấy điểm thô (giữ nguyên kiểu double?, không ép về 0 ở đây để dễ nhập liệu)
-                double? m = dsDiemRaw.FirstOrDefault(d => d.HocSinhID == h.HocSinhID && d.LoaiDiemID == 1)?.DiemSo;
-                double? d15 = dsDiemRaw.FirstOrDefault(d => d.HocSinhID == h.HocSinhID && d.LoaiDiemID == 2)?.DiemSo;
-                double? gk = dsDiemRaw.FirstOrDefault(d => d.HocSinhID == h.HocSinhID && d.LoaiDiemID == 4)?.DiemSo;
-                double? ck = dsDiemRaw.FirstOrDefault(d => d.HocSinhID == h.HocSinhID && d.LoaiDiemID == 5)?.DiemSo;
+                var diemHS = dsDiemRaw.Where(d => d.HocSinhID == h.HocSinhID).ToList();
 
-                string tbmDisplay = "";
-                // Chỉ tính trung bình khi điểm Cuối kỳ có giá trị (ck != null)
-                if (ck.HasValue && ck.Value > 0)
-                {
-                    double tong = (m ?? 0) + (d15 ?? 0) + (gk ?? 0) * 2 + (ck.Value * 3);
-                    tbmDisplay = Math.Round(tong / 7, 1).ToString();
-                }
-                var ngayCapNhat = dsDiemRaw
-                    .Where(d => d.HocSinhID == h.HocSinhID)
-                    .Max(d => (DateTime?)d.NgayNhap); // Lấy ngày lớn nhất
                 return new DiemView
                 {
                     STT = index + 1,
                     HocSinhID = h.HocSinhID,
                     HoTen = h.HoTen,
-                    // TRẢ VỀ KIỂU SỐ ĐỂ ĐƯỢC NHẬP LẠI (Không dùng .ToString() ở đây)
-                    Mieng = m,
-                    Diem15p = d15,
-                    GiuaKy = gk,
-                    CuoiKy = ck,
-                    NgayNhap = ngayCapNhat
-
+                    Mieng = diemHS.FirstOrDefault(d => d.LoaiDiemID == 1)?.DiemSo,
+                    Diem15p = diemHS.FirstOrDefault(d => d.LoaiDiemID == 2)?.DiemSo,
+                    GiuaKy = diemHS.FirstOrDefault(d => d.LoaiDiemID == 4)?.DiemSo,
+                    CuoiKy = diemHS.FirstOrDefault(d => d.LoaiDiemID == 5)?.DiemSo,
+                    NgayNhap = diemHS.Max(d => (DateTime?)d.NgayNhap)
                 };
             }).ToList();
 
-            dgvNhapDiem.DataSource = result;
+            dgvNhapDiem.DataSource = new BindingList<DiemView>(result); // Dùng BindingList để cập nhật mượt hơn
         }
-        catch (Exception ex)
-        {
-            MessageBox.Show("Lỗi load điểm: " + ex.Message);
-        }
+        catch (Exception ex) { MessageBox.Show("Lỗi: " + ex.Message); }
     }
     private void cboNamHoc_SelectedIndexChanged(object sender, EventArgs e)
     {
@@ -210,7 +195,7 @@ public partial class frmSoDiem : Form
             // Thay "TX1", "TX2" thành tên cột thực tế bạn đã đặt
             SaveDiem(hsID, monID, hkID, 1, row.Cells["Mieng"].Value);   // Cột Miệng
             SaveDiem(hsID, monID, hkID, 2, row.Cells["Diem15p"].Value); // Cột 15 Phút
-            SaveDiem(hsID, monID, hkID, 4, row.Cells["GiuaKy"].Value); // Cột Giữa Kỳ
+            SaveDiem(hsID, monID, hkID, 3, row.Cells["GiuaKy"].Value); // Cột Giữa Kỳ
             SaveDiem(hsID, monID, hkID, 5, row.Cells["CuoiKy"].Value); // Cột Cuối Kỳ
         }
         context.SaveChanges();
@@ -219,24 +204,40 @@ public partial class frmSoDiem : Form
         LoadDiem(); // Làm mới lại dữ liệu sau khi lưu để cập nhật Tbm và ngày nhập mới nhất    
     }
 
+    // 3. HÀM LƯU ĐIỂM QUAN TRỌNG: XỬ LÝ CHỮ -> SỐ
     void SaveDiem(int hsID, int monID, int hkID, int loaiID, object value)
     {
         if (value == null || string.IsNullOrWhiteSpace(value.ToString())) return;
 
-        double diemSo = Convert.ToDouble(value);
+        double diemSo = 0;
+        string input = value.ToString().Trim().ToUpper(); // Chuyển hết sang chữ hoa để so sánh
 
-        var diemDb = context.Diem.FirstOrDefault(d => d.HocSinhID == hsID && d.MonHocID == monID
-                                                 && d.HocKyID == hkID && d.LoaiDiemID == loaiID);
-
-        if (diemDb != null)
+        if (IsMonNhanXet())
         {
-            // Nếu đã có điểm: Cập nhật điểm và cập nhật NGÀY MỚI
-            diemDb.DiemSo = diemSo;
-            diemDb.NgayNhap = DateTime.Now; // <--- THÊM Ở ĐÂY
+            // Kiểm tra các ký tự viết tắt giáo viên hay dùng
+            if (input == "Đ" || input == "ĐẠT" || input == "D")
+                diemSo = 10;
+            else if (input == "CD" || input == "CHƯA ĐẠT" || input == "CĐ")
+                diemSo = 0;
+            else
+                double.TryParse(input, out diemSo);
         }
         else
         {
-            // Nếu chưa có điểm: Thêm mới và gán NGÀY HIỆN TẠI
+            // Môn tính điểm thì chỉ nhận số
+            if (!double.TryParse(input, out diemSo)) return;
+        }
+
+        // Phần code lưu vào Database giữ nguyên như cũ
+        var diemDb = context.Diem.FirstOrDefault(d => d.HocSinhID == hsID && d.MonHocID == monID
+                                                 && d.HocKyID == hkID && d.LoaiDiemID == loaiID);
+        if (diemDb != null)
+        {
+            diemDb.DiemSo = diemSo;
+            diemDb.NgayNhap = DateTime.Now;
+        }
+        else
+        {
             context.Diem.Add(new Diem
             {
                 HocSinhID = hsID,
@@ -244,7 +245,7 @@ public partial class frmSoDiem : Form
                 HocKyID = hkID,
                 LoaiDiemID = loaiID,
                 DiemSo = diemSo,
-                NgayNhap = DateTime.Now // <--- THÊM Ở ĐÂY
+                NgayNhap = DateTime.Now
             });
         }
     }
@@ -256,10 +257,16 @@ public partial class frmSoDiem : Form
 
     private void dgvNhapDiem_CellValueChanged(object sender, DataGridViewCellEventArgs e)
     {
-        // Nếu bạn vừa nhập vào cột điểm bất kỳ, hãy làm mới Grid để hiện Tbm mới
-        if (e.RowIndex >= 0)
+        if (!isLoaded || e.RowIndex < 0) return;
+
+        string colName = dgvNhapDiem.Columns[e.ColumnIndex].Name;
+        // Danh sách các cột điểm thành phần
+        string[] diemCols = { "Mieng", "Diem15p", "GiuaKy", "CuoiKy" };
+
+        if (diemCols.Contains(colName))
         {
-            dgvNhapDiem.Refresh();
+            // Lệnh thần thánh để cập nhật TBM mà không bị treo máy
+            dgvNhapDiem.InvalidateRow(e.RowIndex);
         }
     }
 
@@ -354,34 +361,53 @@ public partial class frmSoDiem : Form
 
     private void btnNhap_Click(object sender, EventArgs e)
     {
-        using (OpenFileDialog ofd = new OpenFileDialog() { Filter = "Excel Workbook|*.xlsx" })
+        using (OpenFileDialog ofd = new OpenFileDialog() { Filter = "Excel Workbook|*.xlsx", Title = "Chọn file bảng điểm Excel" })
         {
             if (ofd.ShowDialog() == DialogResult.OK)
             {
-                using (var workbook = new XLWorkbook(ofd.FileName))
+                try
                 {
-                    var ws = workbook.Worksheet(1);
-                    var rows = ws.RangeUsed().RowsUsed().Skip(1); // Bỏ qua dòng tiêu đề
-
-                    foreach (var row in rows)
+                    using (var workbook = new XLWorkbook(ofd.FileName))
                     {
-                        // Giả sử cột 2 trong file Excel là Mã HS
-                        string maHSExcel = row.Cell(2).Value.ToString();
+                        var ws = workbook.Worksheet(1);
+                        // Bỏ qua dòng tiêu đề (dòng 1), lấy từ dòng 2 trở đi
+                        var rows = ws.RangeUsed().RowsUsed().Skip(1);
 
-                        foreach (DataGridViewRow dgvRow in dgvNhapDiem.Rows)
+                        foreach (var row in rows)
                         {
-                            if (dgvRow.Cells["MaHS"].Value?.ToString() == maHSExcel)
+                            // Giả sử cột 2 trong Excel là ID Học sinh để khớp dữ liệu
+                            string idHSExcel = row.Cell(2).Value.ToString().Trim();
+
+                            foreach (DataGridViewRow dgvRow in dgvNhapDiem.Rows)
                             {
-                                // Điền điểm vào các cột tương ứng (TX1 là cột 3, TX2 là 4...)
-                                dgvRow.Cells["TX1"].Value = row.Cell(3).Value;
-                                dgvRow.Cells["TX2"].Value = row.Cell(4).Value;
-                                dgvRow.Cells["GK"].Value = row.Cell(5).Value;
-                                dgvRow.Cells["CK"].Value = row.Cell(6).Value;
-                                break;
+                                if (dgvRow.IsNewRow) continue;
+
+                                // So sánh ID trong Grid (Cột HocSinhID) với ID trong Excel
+                                if (dgvRow.Cells["HocSinhID"].Value?.ToString() == idHSExcel)
+                                {
+                                    // Điền điểm vào các cột tương ứng theo đúng tên bạn đặt trong Design
+                                    // Excel: Cột 3=TX1, 4=TX2, 5=GK, 6=CK
+                                    dgvRow.Cells["TX1"].Value = row.Cell(3).Value;
+                                    dgvRow.Cells["TX2"].Value = row.Cell(4).Value;
+                                    dgvRow.Cells["GK"].Value = row.Cell(5).Value;
+                                    dgvRow.Cells["CK"].Value = row.Cell(6).Value;
+
+                                    // Sau khi gán giá trị, cột Tbm sẽ tự tính nếu bạn đã viết sự kiện CellValueChanged
+                                    break;
+                                }
                             }
                         }
+
+                        // Quan trọng: Làm mới lại lưới để cập nhật hiển thị "Đạt/Chưa đạt" ngay lập tức
+                        dgvNhapDiem.Refresh();
+
+                        MessageBox.Show("Đã nạp dữ liệu từ Excel vào bảng thành công!\nBạn hãy kiểm tra lại và nhấn nút 'Lưu' để cập nhật vào Database.",
+                                        "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     }
-                    MessageBox.Show("Đã nạp dữ liệu từ Excel vào bảng. Nhớ nhấn 'Lưu' để cập nhật Database!");
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Có lỗi xảy ra khi đọc file Excel: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
         }
@@ -417,7 +443,73 @@ public partial class frmSoDiem : Form
             workbook.SaveAs(path);
             Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
         }
-     
-}
+
+    }
+
+    private void btnThoat_Click(object sender, EventArgs e)
+    {
+        this.Close();
+    }
+
+    private void dgvNhapDiem_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
+    {
+        if (e.RowIndex < 0 || e.Value == null) return;
+
+        // Lấy cột đang được vẽ
+        var column = dgvNhapDiem.Columns[e.ColumnIndex];
+
+        // KIỂM TRA: Nếu DataPropertyName là "DiemTB" (khớp với Class DiemView)
+        if (column.DataPropertyName == "DiemTB" || column.Name == "Tbm" || column.Name == "colTbm")
+        {
+            if (IsMonNhanXet())
+            {
+                if (double.TryParse(e.Value.ToString(), out double diem))
+                {
+                    // Nếu điểm >= 5 (tương đương Đạt), đổi hiển thị sang chữ
+                    e.Value = (diem >= 5) ? "Đạt" : "Chưa đạt";
+                    e.FormattingApplied = true; // Xác nhận đã xử lý xong định dạng
+                }
+            }
+            else
+            {
+                // Môn tính điểm bình thường thì làm tròn 1 chữ số
+                if (double.TryParse(e.Value.ToString(), out double diem))
+                {
+                    e.Value = diem.ToString("N1");
+                    e.FormattingApplied = true;
+                }
+            }
+        }
+    }
+    
+
+    private void dgvNhapDiem_DataError(object sender, DataGridViewDataErrorEventArgs e)
+    {
+        // Chỉ cần để trống hoặc ghi log, hộp thoại lỗi sẽ không hiện lên nữa
+        e.ThrowException = false;
+        e.Cancel = false;
+    }
+
+    private void dgvNhapDiem_CellParsing(object sender, DataGridViewCellParsingEventArgs e)
+    {
+        string[] diemCols = { "TX1", "TX2", "GK", "CK" };
+        if (diemCols.Contains(dgvNhapDiem.Columns[e.ColumnIndex].Name))
+        {
+            if (e.Value != null)
+            {
+                string input = e.Value.ToString().Trim().ToUpper();
+                if (input == "Đ" || input == "D")
+                {
+                    e.Value = 10.0; // Gán giá trị số 10 vào ô
+                    e.ParsingApplied = true;
+                }
+                else if (input == "CD" || input == "CĐ")
+                {
+                    e.Value = 0.0;
+                    e.ParsingApplied = true;
+                }
+            }
+        }
+    }
 }
 

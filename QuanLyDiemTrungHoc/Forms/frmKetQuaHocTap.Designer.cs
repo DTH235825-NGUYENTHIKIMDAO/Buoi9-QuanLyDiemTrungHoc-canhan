@@ -50,6 +50,7 @@
             CK = new DataGridViewTextBoxColumn();
             Tbm = new DataGridViewTextBoxColumn();
             panel1 = new Panel();
+            btnThoat = new Button();
             btnInPhieu = new Button();
             btnXuatExcel = new Button();
             txtNhanXet = new TextBox();
@@ -200,6 +201,7 @@
             // 
             dgvKetQua.AllowUserToAddRows = false;
             dgvKetQua.AllowUserToDeleteRows = false;
+            dgvKetQua.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             dgvKetQua.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvKetQua.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dgvKetQua.Columns.AddRange(new DataGridViewColumn[] { STT, TenMon, TX1, TX2, GK, CK, Tbm });
@@ -209,6 +211,7 @@
             dgvKetQua.RowHeadersWidth = 51;
             dgvKetQua.Size = new Size(1004, 201);
             dgvKetQua.TabIndex = 1;
+            dgvKetQua.CellFormatting += dgvKetQua_CellFormatting;
             // 
             // STT
             // 
@@ -261,6 +264,7 @@
             // 
             // panel1
             // 
+            panel1.Controls.Add(btnThoat);
             panel1.Controls.Add(btnInPhieu);
             panel1.Controls.Add(btnXuatExcel);
             panel1.Controls.Add(txtNhanXet);
@@ -275,25 +279,40 @@
             panel1.Size = new Size(1006, 89);
             panel1.TabIndex = 15;
             // 
+            // btnThoat
+            // 
+            btnThoat.BackColor = SystemColors.ControlLight;
+            btnThoat.Font = new Font("Times New Roman", 10.2F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            btnThoat.Location = new Point(772, 12);
+            btnThoat.Name = "btnThoat";
+            btnThoat.Size = new Size(94, 29);
+            btnThoat.TabIndex = 8;
+            btnThoat.Text = "Thoát";
+            btnThoat.UseVisualStyleBackColor = false;
+            btnThoat.Click += btnThoat_Click;
+            // 
             // btnInPhieu
             // 
+            btnInPhieu.BackColor = SystemColors.ControlLight;
             btnInPhieu.Font = new Font("Times New Roman", 10.2F);
             btnInPhieu.Location = new Point(885, 51);
             btnInPhieu.Name = "btnInPhieu";
             btnInPhieu.Size = new Size(94, 29);
             btnInPhieu.TabIndex = 7;
             btnInPhieu.Text = "In phiếu";
-            btnInPhieu.UseVisualStyleBackColor = true;
+            btnInPhieu.UseVisualStyleBackColor = false;
+            btnInPhieu.Click += btnInPhieu_Click;
             // 
             // btnXuatExcel
             // 
+            btnXuatExcel.BackColor = SystemColors.ControlLight;
             btnXuatExcel.Font = new Font("Times New Roman", 10.2F);
             btnXuatExcel.Location = new Point(885, 12);
             btnXuatExcel.Name = "btnXuatExcel";
             btnXuatExcel.Size = new Size(94, 29);
             btnXuatExcel.TabIndex = 6;
             btnXuatExcel.Text = "Xuất...";
-            btnXuatExcel.UseVisualStyleBackColor = true;
+            btnXuatExcel.UseVisualStyleBackColor = false;
             btnXuatExcel.Click += btnXuatExcel_Click;
             // 
             // txtNhanXet
@@ -448,5 +467,6 @@
         private Panel pnlFilterAdmin;
         private Label lblNamHoc;
         private ComboBox cboHocKy;
+        private Button btnThoat;
     }
 }

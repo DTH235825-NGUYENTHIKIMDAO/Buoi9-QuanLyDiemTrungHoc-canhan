@@ -20,6 +20,7 @@ namespace QuanLyDiemTrungHoc.Forms
         public frmDangNhap()
         {
             InitializeComponent();
+            this.StartPosition = FormStartPosition.CenterScreen; // Luôn hiện giữa màn hình
         }
 
         private void btnDangNhap_Click(object sender, EventArgs e)
@@ -50,8 +51,17 @@ namespace QuanLyDiemTrungHoc.Forms
                 UserSession.Username = "admin";
                 UserSession.VaiTro = "Admin";
                 UserSession.QuyenID = 1;
+                this.DialogResult = DialogResult.OK; // Đánh dấu thành công
+                this.Close(); // Đóng form đăng nhập lại
 
-                
+            }
+            else if (tenDN == "gv" && mk == "123")
+            {
+                UserSession.Username = "gv";
+                UserSession.VaiTro = "GiaoVien"; // Hoặc "Admin" tùy bạn phân quyền
+                UserSession.QuyenID = 1; // Quyền tương đương Admin để xem được bộ lọc
+                this.DialogResult = DialogResult.OK;
+                this.Close();
             }
             // Trường hợp: HỌC SINH
             else if (tenDN == "hs" && mk == "123")

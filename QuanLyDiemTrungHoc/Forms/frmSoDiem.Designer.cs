@@ -56,6 +56,7 @@
             btnXuat = new Button();
             btnIn = new Button();
             chkChoPhepSua = new CheckBox();
+            btnThoat = new Button();
             panel1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvNhapDiem).BeginInit();
             SuspendLayout();
@@ -73,7 +74,6 @@
             panel1.Controls.Add(label3);
             panel1.Controls.Add(label2);
             panel1.Controls.Add(label1);
-            panel1.Dock = DockStyle.Top;
             panel1.Location = new Point(0, 0);
             panel1.Name = "panel1";
             panel1.Size = new Size(1006, 119);
@@ -206,7 +206,10 @@
             dgvNhapDiem.Size = new Size(1005, 284);
             dgvNhapDiem.TabIndex = 1;
             dgvNhapDiem.CellBeginEdit += dgvNhapDiem_CellBeginEdit;
+            dgvNhapDiem.CellFormatting += dgvNhapDiem_CellFormatting;
+            dgvNhapDiem.CellParsing += dgvNhapDiem_CellParsing;
             dgvNhapDiem.CellValueChanged += dgvNhapDiem_CellValueChanged;
+            dgvNhapDiem.DataError += dgvNhapDiem_DataError;
             // 
             // HocSinhID
             // 
@@ -279,7 +282,7 @@
             btnLuu.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
             btnLuu.BackColor = SystemColors.ControlLight;
             btnLuu.Font = new Font("Times New Roman", 10.2F);
-            btnLuu.Location = new Point(130, 428);
+            btnLuu.Location = new Point(62, 428);
             btnLuu.Name = "btnLuu";
             btnLuu.Size = new Size(94, 36);
             btnLuu.TabIndex = 2;
@@ -292,7 +295,7 @@
             btnNhap.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
             btnNhap.BackColor = SystemColors.ControlLight;
             btnNhap.Font = new Font("Times New Roman", 10.2F);
-            btnNhap.Location = new Point(529, 431);
+            btnNhap.Location = new Point(465, 428);
             btnNhap.Name = "btnNhap";
             btnNhap.Size = new Size(94, 34);
             btnNhap.TabIndex = 5;
@@ -305,9 +308,9 @@
             btnXuat.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
             btnXuat.BackColor = SystemColors.ControlLight;
             btnXuat.Font = new Font("Times New Roman", 10.2F);
-            btnXuat.Location = new Point(666, 429);
+            btnXuat.Location = new Point(609, 428);
             btnXuat.Name = "btnXuat";
-            btnXuat.Size = new Size(94, 34);
+            btnXuat.Size = new Size(94, 31);
             btnXuat.TabIndex = 6;
             btnXuat.Text = "Xuất...";
             btnXuat.UseVisualStyleBackColor = false;
@@ -318,7 +321,7 @@
             btnIn.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
             btnIn.BackColor = SystemColors.ControlLight;
             btnIn.Font = new Font("Times New Roman", 10.2F);
-            btnIn.Location = new Point(807, 429);
+            btnIn.Location = new Point(744, 425);
             btnIn.Name = "btnIn";
             btnIn.Size = new Size(94, 34);
             btnIn.TabIndex = 7;
@@ -331,7 +334,7 @@
             chkChoPhepSua.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
             chkChoPhepSua.AutoSize = true;
             chkChoPhepSua.Font = new Font("Times New Roman", 10.2F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            chkChoPhepSua.Location = new Point(242, 437);
+            chkChoPhepSua.Location = new Point(190, 436);
             chkChoPhepSua.Name = "chkChoPhepSua";
             chkChoPhepSua.Size = new Size(248, 23);
             chkChoPhepSua.TabIndex = 8;
@@ -339,12 +342,26 @@
             chkChoPhepSua.UseVisualStyleBackColor = true;
             chkChoPhepSua.CheckedChanged += chkChoPhepSua_CheckedChanged;
             // 
+            // btnThoat
+            // 
+            btnThoat.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
+            btnThoat.BackColor = SystemColors.ControlLight;
+            btnThoat.Font = new Font("Times New Roman", 10.2F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            btnThoat.Location = new Point(879, 425);
+            btnThoat.Name = "btnThoat";
+            btnThoat.Size = new Size(91, 34);
+            btnThoat.TabIndex = 9;
+            btnThoat.Text = "Thoát";
+            btnThoat.UseVisualStyleBackColor = false;
+            btnThoat.Click += btnThoat_Click;
+            // 
             // frmSoDiem
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             AutoScroll = true;
             ClientSize = new Size(1006, 477);
+            Controls.Add(btnThoat);
             Controls.Add(chkChoPhepSua);
             Controls.Add(btnIn);
             Controls.Add(btnXuat);
@@ -391,5 +408,6 @@
         private Label lblGiaoVien;
         private Label label5;
         private CheckBox chkChoPhepSua;
+        private Button btnThoat;
     }
 }

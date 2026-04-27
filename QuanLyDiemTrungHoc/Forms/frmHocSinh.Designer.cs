@@ -38,6 +38,8 @@
             TenLop = new DataGridViewTextBoxColumn();
             TrangThaiHoc = new DataGridViewTextBoxColumn();
             groupBox1 = new GroupBox();
+            cboLocLop = new ComboBox();
+            label7 = new Label();
             txtDiaChi = new TextBox();
             txtTrangThaiHoc = new TextBox();
             radNu = new RadioButton();
@@ -60,8 +62,6 @@
             btnThem = new Button();
             txtHoTen = new TextBox();
             label1 = new Label();
-            label7 = new Label();
-            cboLocLop = new ComboBox();
             groupBox2.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dataGridView).BeginInit();
             groupBox1.SuspendLayout();
@@ -81,6 +81,7 @@
             // 
             dataGridView.AllowUserToAddRows = false;
             dataGridView.AllowUserToDeleteRows = false;
+            dataGridView.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             dataGridView.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dataGridView.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dataGridView.Columns.AddRange(new DataGridViewColumn[] { HocSinhID, HoTen, NgaySinh, GioiTinh, DiaChi, TenLop, TrangThaiHoc });
@@ -173,6 +174,24 @@
             groupBox1.TabIndex = 7;
             groupBox1.TabStop = false;
             groupBox1.Text = "Thông tin học sinh";
+            // 
+            // cboLocLop
+            // 
+            cboLocLop.FormattingEnabled = true;
+            cboLocLop.Location = new Point(168, 146);
+            cboLocLop.Name = "cboLocLop";
+            cboLocLop.Size = new Size(171, 27);
+            cboLocLop.TabIndex = 23;
+            cboLocLop.SelectedIndexChanged += cboLocLop_SelectedIndexChanged;
+            // 
+            // label7
+            // 
+            label7.AutoSize = true;
+            label7.Location = new Point(6, 154);
+            label7.Name = "label7";
+            label7.Size = new Size(101, 19);
+            label7.TabIndex = 22;
+            label7.Text = "Lọc theo lớp:";
             // 
             // txtDiaChi
             // 
@@ -286,6 +305,8 @@
             // 
             // dtpNgaySinh
             // 
+            dtpNgaySinh.CustomFormat = "dd/MM/yyyy";
+            dtpNgaySinh.Format = DateTimePickerFormat.Custom;
             dtpNgaySinh.Location = new Point(479, 33);
             dtpNgaySinh.Name = "dtpNgaySinh";
             dtpNgaySinh.Size = new Size(162, 27);
@@ -309,6 +330,7 @@
             btnThoat.TabIndex = 7;
             btnThoat.Text = "Thoát";
             btnThoat.UseVisualStyleBackColor = false;
+            btnThoat.Click += btnThoat_Click_1;
             // 
             // btnHuyBo
             // 
@@ -378,24 +400,6 @@
             label1.Size = new Size(156, 19);
             label1.TabIndex = 0;
             label1.Text = "Nhập tên học sinh(*):";
-            // 
-            // label7
-            // 
-            label7.AutoSize = true;
-            label7.Location = new Point(6, 154);
-            label7.Name = "label7";
-            label7.Size = new Size(101, 19);
-            label7.TabIndex = 22;
-            label7.Text = "Lọc theo lớp:";
-            // 
-            // cboLocLop
-            // 
-            cboLocLop.FormattingEnabled = true;
-            cboLocLop.Location = new Point(168, 146);
-            cboLocLop.Name = "cboLocLop";
-            cboLocLop.Size = new Size(171, 27);
-            cboLocLop.TabIndex = 23;
-            cboLocLop.SelectedIndexChanged += cboLocLop_SelectedIndexChanged;
             // 
             // frmHocSinh
             // 
