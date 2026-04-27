@@ -1,4 +1,6 @@
-﻿using QuanLyDiemTrungHoc.Data;
+﻿using Microsoft.EntityFrameworkCore;
+using QuanLyDiemTrungHoc.Data;
+using QuanLyDiemTrungHoc.Data;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -9,12 +11,11 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using static Azure.Core.HttpHeader;
-using Microsoft.EntityFrameworkCore;
-using QuanLyDiemTrungHoc.Data;
 namespace QuanLyDiemTrungHoc.Forms;
 using ClosedXML.Excel;
-using System.IO;
+using QuanLyDiemTrungHoc.Reports;
 using System.Diagnostics; // Để mở file sau khi tạo
+using System.IO;
 
 
 public partial class frmSoDiem : Form
@@ -39,10 +40,19 @@ public partial class frmSoDiem : Form
     // Kiểm tra xem môn đang chọn có phải môn nhận xét không
     private bool IsMonNhanXet()
     {
-        string tenMon = cboMonHoc.Text;
-        string[] cacMon = { "Giáo dục thể chất", "Giáo dục quốc phòng và an ninh", "Hoạt động trải nghiệm, hướng nghiệp", "Nội dung giáo dục địa phương" };
-        return cacMon.Contains(tenMon);
+        // Lấy tên môn từ ComboBox và chuyển về chữ thường để so sánh chính xác
+        string tenMon = cboMonHoc.Text.ToLower();
+
+        // Chỉ giữ lại 3 nhóm môn bạn yêu cầu
+        if (tenMon.Contains("thể chất") ||
+            tenMon.Contains("trải nghiệm") ||
+            tenMon.Contains("địa phương"))
+        {
+            return true;
+        }
+        return false;
     }
+    
 
     // Đặt hàm này nằm ngoài các sự kiện khác, bên trong class Form
     private void HienThiGiaoVien()
@@ -189,19 +199,18 @@ public partial class frmSoDiem : Form
         {
             if (row.IsNewRow) continue;
 
-            // Phải dùng đúng tên thuộc tính trong Class DiemView hoặc Name trong Designer
             int hsID = Convert.ToInt32(row.Cells["HocSinhID"].Value);
 
-            // Thay "TX1", "TX2" thành tên cột thực tế bạn đã đặt
-            SaveDiem(hsID, monID, hkID, 1, row.Cells["Mieng"].Value);   // Cột Miệng
-            SaveDiem(hsID, monID, hkID, 2, row.Cells["Diem15p"].Value); // Cột 15 Phút
-            SaveDiem(hsID, monID, hkID, 3, row.Cells["GiuaKy"].Value); // Cột Giữa Kỳ
-            SaveDiem(hsID, monID, hkID, 5, row.Cells["CuoiKy"].Value); // Cột Cuối Kỳ
+            // Cập nhật lại ID loại điểm cho chính xác với Database của bạn
+            SaveDiem(hsID, monID, hkID, 1, row.Cells["Mieng"].Value);
+            SaveDiem(hsID, monID, hkID, 2, row.Cells["Diem15p"].Value);
+            SaveDiem(hsID, monID, hkID, 4, row.Cells["GiuaKy"].Value); // SỬA: 3 thành 4
+            SaveDiem(hsID, monID, hkID, 5, row.Cells["CuoiKy"].Value);
         }
         context.SaveChanges();
-        chkChoPhepSua.Checked = false; // Tự động khóa sổ điểm lại
+        chkChoPhepSua.Checked = false;
         MessageBox.Show("Lưu điểm thành công!");
-        LoadDiem(); // Làm mới lại dữ liệu sau khi lưu để cập nhật Tbm và ngày nhập mới nhất    
+        LoadDiem();
     }
 
     // 3. HÀM LƯU ĐIỂM QUAN TRỌNG: XỬ LÝ CHỮ -> SỐ
@@ -210,27 +219,26 @@ public partial class frmSoDiem : Form
         if (value == null || string.IsNullOrWhiteSpace(value.ToString())) return;
 
         double diemSo = 0;
-        string input = value.ToString().Trim().ToUpper(); // Chuyển hết sang chữ hoa để so sánh
+        string input = value.ToString().Trim().ToUpper();
 
         if (IsMonNhanXet())
         {
-            // Kiểm tra các ký tự viết tắt giáo viên hay dùng
-            if (input == "Đ" || input == "ĐẠT" || input == "D")
+            // Xử lý thông minh: Đ, Đạt, D -> 10 | CĐ, Chưa đạt, CD -> 0
+            if (input == "Đ" || input == "ĐẠT" || input == "D" || input == "DAT")
                 diemSo = 10;
-            else if (input == "CD" || input == "CHƯA ĐẠT" || input == "CĐ")
+            else if (input == "CĐ" || input == "CHƯA ĐẠT" || input == "CD" || input == "CHUA DAT")
                 diemSo = 0;
             else
                 double.TryParse(input, out diemSo);
         }
         else
         {
-            // Môn tính điểm thì chỉ nhận số
+            // Các môn khác (Toán, Văn...) chỉ nhận số, không bị ảnh hưởng bởi logic trên
             if (!double.TryParse(input, out diemSo)) return;
         }
 
-        // Phần code lưu vào Database giữ nguyên như cũ
         var diemDb = context.Diem.FirstOrDefault(d => d.HocSinhID == hsID && d.MonHocID == monID
-                                                 && d.HocKyID == hkID && d.LoaiDiemID == loaiID);
+                                                     && d.HocKyID == hkID && d.LoaiDiemID == loaiID);
         if (diemDb != null)
         {
             diemDb.DiemSo = diemSo;
@@ -249,12 +257,11 @@ public partial class frmSoDiem : Form
             });
         }
     }
+
     private void btnLoad_Click(object sender, EventArgs e)
     {
-        LoadDiem();
-        HienThiGiaoVien();
+        LoadDiem(); // Gọi hàm tải lại điểm
     }
-
     private void dgvNhapDiem_CellValueChanged(object sender, DataGridViewCellEventArgs e)
     {
         if (!isLoaded || e.RowIndex < 0) return;
@@ -455,32 +462,42 @@ public partial class frmSoDiem : Form
     {
         if (e.RowIndex < 0 || e.Value == null) return;
 
-        // Lấy cột đang được vẽ
+        // 1. Lấy tên môn học đang chọn từ ComboBox phía trên
+        string tenMon = cboMonHoc.Text.ToLower();
+
+        // 2. Danh sách tên cột PHẢI khớp chính xác với thuộc tính "Name" trong thiết kế Grid của bạn
+        // Dựa trên hình ảnh, các cột của bạn là: TX1, TX2, GK, CK, Tbm
+        // Thay dòng cũ bằng dòng này:
+        string[] tatCaCotDiem = { "TX1", "TX2", "GK", "CK", "Tbm", "Mieng", "Diem15p", "GiuaKy", "CuoiKy", "DiemTB" };
+
         var column = dgvNhapDiem.Columns[e.ColumnIndex];
 
-        // KIỂM TRA: Nếu DataPropertyName là "DiemTB" (khớp với Class DiemView)
-        if (column.DataPropertyName == "DiemTB" || column.Name == "Tbm" || column.Name == "colTbm")
+        // 3. Nếu là cột điểm và thuộc 3 môn nhận xét
+        if (tatCaCotDiem.Contains(column.Name))
         {
-            if (IsMonNhanXet())
+            if (tenMon.Contains("thể chất") ||
+                tenMon.Contains("trải nghiệm") ||
+                tenMon.Contains("địa phương"))
             {
                 if (double.TryParse(e.Value.ToString(), out double diem))
                 {
-                    // Nếu điểm >= 5 (tương đương Đạt), đổi hiển thị sang chữ
+                    // Ép kiểu hiển thị sang Chữ
                     e.Value = (diem >= 5) ? "Đạt" : "Chưa đạt";
-                    e.FormattingApplied = true; // Xác nhận đã xử lý xong định dạng
+                    e.FormattingApplied = true;
                 }
             }
+            // 4. Các môn tính điểm (Toán, Văn, Lý, Hóa, Quốc phòng...) -> Giữ nguyên số
             else
             {
-                // Môn tính điểm bình thường thì làm tròn 1 chữ số
                 if (double.TryParse(e.Value.ToString(), out double diem))
                 {
-                    e.Value = diem.ToString("N1");
+                    e.Value = diem.ToString("N1"); // Định dạng 1 chữ số thập phân (ví dụ: 7.7)
                     e.FormattingApplied = true;
                 }
             }
         }
     }
+    
     
 
     private void dgvNhapDiem_DataError(object sender, DataGridViewDataErrorEventArgs e)

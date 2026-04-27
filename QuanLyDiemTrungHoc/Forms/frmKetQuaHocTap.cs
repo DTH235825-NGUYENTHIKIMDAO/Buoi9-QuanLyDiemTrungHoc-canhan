@@ -12,13 +12,16 @@ using Microsoft.EntityFrameworkCore;
 using ClosedXML.Excel;
 using System.IO;
 using System.Diagnostics;
-
+using Microsoft.Reporting.WinForms;
 namespace QuanLyDiemTrungHoc.Forms
 {
     public partial class frmKetQuaHocTap : Form
     {
         // Khởi tạo Context để dùng xuyên suốt Form
         QLDTHDbContext context = new QLDTHDbContext();
+
+        //khai báo biến toàn cục
+        private Microsoft.Reporting.WinForms.ReportViewer reportViewer1;
 
         // Biến nhận dữ liệu từ Form Main
         public string VaiTro { get; set; } // "Admin" hoặc "HocSinh"
@@ -72,88 +75,93 @@ namespace QuanLyDiemTrungHoc.Forms
                 // TUYỆT ĐỐI KHÔNG viết code liên quan đến biến 'hs' ở đây 
                 // vì lúc này không có học sinh nào được chọn mặc định.
             }
+
         }
 
-        // 2. Hàm Load dữ liệu bằng LINQ + Context
+
+
+
         private void LoadDiemVaHanhKiem(int hocSinhId, int hocKyId)
         {
-            // Phải thêm .Include(d => d.MonHoc) để lấy được tên môn học
+            // 1. Lấy dữ liệu điểm từ Database
             var bangDiemRaw = context.Diem
                 .Include(d => d.MonHoc)
                 .Where(d => d.HocSinhID == hocSinhId && d.HocKyID == hocKyId)
                 .ToList();
 
-            if (bangDiemRaw.Count == 0) return; // Nếu không có điểm thì thoát để tránh lỗi GroupBy
+            if (bangDiemRaw.Count == 0) return;
 
+            // 2. Nhóm và tính Trung bình môn (Tbm) cho từng môn học
             var bangDiemHienThi = bangDiemRaw
-                .GroupBy(d => d.MonHoc.TenMon) // Nhóm theo tên môn
+                .GroupBy(d => d.MonHoc.TenMon)
                 .Select((g, index) =>
                 {
-                    // Lấy ra các giá trị điểm dựa vào LoaiDiemID (Ví dụ: 1=Miệng, 2=15p, 3=GK, 4=CK)
-                    // Giả sử trong DB của bạn: 1=Miệng, 2=15p, 3=Giữa Kỳ, 4=Cuối Kỳ
-                    var m = g.FirstOrDefault(x => x.LoaiDiemID == 1)?.DiemSo; // Kiểm tra số 1 này
-                    var d15 = g.FirstOrDefault(x => x.LoaiDiemID == 2)?.DiemSo; // Kiểm tra số 2 này
-                    var gk = g.FirstOrDefault(x => x.LoaiDiemID == 4)?.DiemSo;  // Kiểm tra số 3 này
-                    var ck = g.FirstOrDefault(x => x.LoaiDiemID == 5)?.DiemSo;  // Kiểm tra số 4 này
+                    var tx1 = g.FirstOrDefault(x => x.LoaiDiemID == 1)?.DiemSo;
+                    var tx2 = g.FirstOrDefault(x => x.LoaiDiemID == 2)?.DiemSo;
+                    var gk = g.FirstOrDefault(x => x.LoaiDiemID == 4)?.DiemSo;
+                    var ck = g.FirstOrDefault(x => x.LoaiDiemID == 5)?.DiemSo;
 
-                    // Tính trung bình môn (Tbm)
-                    double tbm = 0;
-                    if (ck != null)
+                    double tbmValue = 0;
+                    string tbmDisplay = "";
+                    string tenMon = g.Key.ToLower();
+
+                    // KIỂM TRA: Nếu là môn nhận xét (Thể chất, Trải nghiệm, Địa phương)
+                    if (tenMon.Contains("thể chất") || tenMon.Contains("trải nghiệm") || tenMon.Contains("địa phương"))
                     {
-                        tbm = Math.Round(((m ?? 0) + (d15 ?? 0) + (gk ?? 0) * 2 + (ck.Value) * 3) / 7, 1);
+                        tbmDisplay = ck != null ? "Đạt" : ""; // Hiển thị chữ "Đạt"
+                    }
+                    else // Nếu là môn tính điểm (Toán, Văn, Anh...)
+                    {
+                        if (ck != null)
+                        {
+                            tbmValue = Math.Round(((tx1 ?? 0) + (tx2 ?? 0) + (gk ?? 0) * 2 + (ck.Value) * 3) / 7, 1);
+                            tbmDisplay = tbmValue.ToString("N1"); // Hiển thị số (ví dụ: 7.7)
+                        }
                     }
 
                     return new
                     {
                         STT = index + 1,
                         TenMon = g.Key,
-                        TX1 = m,
-                        TX2 = d15,
+                        TX1 = tx1, // Bạn có thể thêm logic hiện "Đạt" ở đây nếu muốn giống hình
+                        TX2 = tx2,
                         GK = gk,
                         CK = ck,
-                        Tbm = ck != null ? tbm.ToString() : ""
+                        Tbm = tbmDisplay
                     };
                 }).ToList();
 
             dgvKetQua.DataSource = bangDiemHienThi;
 
-            // --- Phần 2: Load Hạnh kiểm & Nhận xét (Dữ liệu bạn đã INSERT) ---
-            // Tìm dữ liệu trong bảng kết quả rèn luyện
+            // 3. Tính Điểm trung bình học kỳ (TbmHK) của 9 môn số
             var renLuyen = context.KetQuaRenLuyen
                 .FirstOrDefault(r => r.HocSinhID == hocSinhId && r.HocKyID == hocKyId);
+
             if (renLuyen != null)
             {
                 lblHanhKiem.Text = renLuyen.LoaiHanhKiem;
                 txtNhanXet.Text = renLuyen.NhanXet;
 
-                // BƯỚC SỬA: Tính trung bình cộng từ danh sách điểm các môn đã load
-                // Lấy tất cả giá trị Tbm, chuyển về kiểu double và tính Average
-                // 1. Đếm xem có bao nhiêu môn đã có điểm Trung bình môn (Tbm)
-                var soMonDaCoDiem = bangDiemHienThi
-                    .Count(x => !string.IsNullOrEmpty(x.Tbm));
+                // LỌC CHUẨN: Chỉ lấy những môn có Tbm là con số (ví dụ 7.7, 6.9...)
+                var danhSachCacConSo = bangDiemHienThi
+                    .Where(x => double.TryParse(x.Tbm, out _))
+                    .Select(x => double.Parse(x.Tbm))
+                    .ToList();
 
-                // 2. Lấy tổng số môn học hiện có trong hệ thống (hoặc một con số bạn quy định)
-                var tongSoMonHoc = context.MonHoc.Count();
-
-                // 3. Chỉ hiển thị điểm trung bình khi số môn đã nạp đủ
-                if (soMonDaCoDiem >= tongSoMonHoc && tongSoMonHoc > 0)
+                // 4. Hiển thị kết quả
+                if (danhSachCacConSo.Count > 0)
                 {
-                    var avg = bangDiemHienThi
-                        .Select(x => double.Parse(x.Tbm))
-                        .Average();
-                    lblDiemTBHK.Text = Math.Round(avg, 1).ToString();
+                    // Tính trung bình cộng của đúng 9 môn có số
+                    // Tổng (69.7) / 9 môn = 7.7
+                    double avg = danhSachCacConSo.Average();
+                    lblDiemTBHK.Text = Math.Round(avg, 1).ToString("N1");
                 }
                 else
                 {
-                    // Nếu chưa đủ môn, hiển thị thông báo hoặc để trống
-                    lblDiemTBHK.Text = "Chưa đủ môn";
-                    lblHanhKiem.Text = "Chờ tổng kết";
-                    txtNhanXet.Text = "Chưa có nhận xét (do chưa đủ điểm môn học)";
+                    lblDiemTBHK.Text = "---";
                 }
             }
-
         }
-
 
 
         // 3. Hàm hiển thị thông tin tĩnh lên các Label (label7-10)
@@ -367,94 +375,50 @@ namespace QuanLyDiemTrungHoc.Forms
 
         private void btnInPhieu_Click(object sender, EventArgs e)
         {
-            // 1. Khởi tạo đường dẫn lưu file tạm
-            string path = Path.Combine(Path.GetTempPath(), "PhieuKetQuaHocTap.xlsx");
-
-            using (var workbook = new XLWorkbook())
+            try
             {
-                var ws = workbook.Worksheets.Add("KetQua");
-
-                // --- PHẦN HEADER (Tên trường & Tiêu đề) ---
-                ws.Cell("A1").Value = "SỞ GIÁO DỤC VÀ ĐÀO TẠO ...........";
-                ws.Cell("A2").Value = "TRƯỜNG THPT ...................................";
-                ws.Range("A1:A2").Style.Font.FontSize = 10;
-
-                var title = ws.Cell("A4");
-                title.Value = "PHIẾU KẾT QUẢ HỌC TẬP";
-                title.Style.Font.Bold = true;
-                title.Style.Font.FontSize = 16;
-                title.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
-                // Merge tiêu đề theo số lượng cột của Grid (ví dụ 8 cột)
-                ws.Range(4, 1, 4, 8).Merge();
-
-                // --- PHẦN THÔNG TIN HỌC SINH (Lấy từ các ComboBox trên Form) ---
-                ws.Cell("A6").Value = "Họ và tên học sinh:";
-                ws.Cell("B6").Value = cboHocSinh.Text; // Tên học sinh
-                ws.Cell("B6").Style.Font.Bold = true;
-
-                ws.Cell("E6").Value = "Lớp:";
-                ws.Cell("F6").Value = cboLop.Text;
-
-                ws.Cell("A7").Value = "Năm học:";
-                ws.Cell("B7").Value = cboNamHoc.Text;
-
-                ws.Cell("E7").Value = "Học kỳ:";
-                ws.Cell("F7").Value = cboHocKy.Text;
-
-                // --- PHẦN BẢNG ĐIỂM (Header bảng) ---
-                int startRow = 9;
-                // Tạo tiêu đề cột từ DataGridView
-                for (int i = 0; i < dgvKetQua.Columns.Count; i++)
+                // 1. Kiểm tra nếu chưa có ReportViewer thì tạo mới (hoặc dùng cái có sẵn)
+                if (reportViewer1 == null)
                 {
-                    var cell = ws.Cell(startRow, i + 1);
-                    cell.Value = dgvKetQua.Columns[i].HeaderText;
-                    cell.Style.Font.Bold = true;
-                    cell.Style.Fill.BackgroundColor = XLColor.LightGray;
-                    cell.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
-                    cell.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                    reportViewer1 = new Microsoft.Reporting.WinForms.ReportViewer();
+                    reportViewer1.Dock = DockStyle.Fill;
+                    pnlReportHost.Controls.Add(reportViewer1);
                 }
 
-                // --- ĐỔ DỮ LIỆU ĐIỂM ---
-                for (int i = 0; i < dgvKetQua.Rows.Count; i++)
-                {
-                    for (int j = 0; j < dgvKetQua.Columns.Count; j++)
-                    {
-                        var cell = ws.Cell(i + startRow + 1, j + 1);
-                        cell.Value = dgvKetQua.Rows[i].Cells[j].Value?.ToString();
-                        cell.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                // 2. Đường dẫn đến file .rdlc bạn vừa thiết kế
+                reportViewer1.LocalReport.ReportPath = Path.Combine(Application.StartupPath, "Reports", "rptPhieuLienLac.rdlc");
 
-                        // Căn giữa cho các cột điểm số
-                        if (j >= 2) cell.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
-                    }
-                }
+                // Trước khi add dữ liệu mới, hãy Clear sạch cũ
+                reportViewer1.LocalReport.DataSources.Clear();
 
-                // --- PHẦN TỔNG KẾT (Dưới bảng) ---
-                int lastRow = dgvKetQua.Rows.Count + startRow + 2;
-                ws.Cell(lastRow, 1).Value = "Điểm trung bình học kỳ:";
-                ws.Cell(lastRow, 3).Value = lblDiemTBHK.Text; // Label hiện ĐTB của bạn
-                ws.Cell(lastRow, 3).Style.Font.Bold = true;
+                // Nạp lại
+                var rds = new Microsoft.Reporting.WinForms.ReportDataSource("DataSet1", dgvKetQua.DataSource);
+                reportViewer1.LocalReport.DataSources.Add(rds);
 
-                ws.Cell(lastRow + 1, 1).Value = "Hạnh kiểm:";
-                ws.Cell(lastRow + 1, 3).Value = lblHanhKiem.Text;
+                // 4. TRUYỀN THAM SỐ (Đây là phần giúp hiện Tên, Lớp...)
+                // Đảm bảo dùng Microsoft.Reporting.WinForms để không bị gạch đỏ
+                ReportParameter[] rptParams = new ReportParameter[]
+               {// Đảm bảo các tên này khớp với tên ComboBox trên Form của bạn
+                    new ReportParameter("pHoTen", lblHoTen.Text.Replace("Họ tên: ", "")),
+                    new ReportParameter("pLop", cboLop.Text),
+                    new ReportParameter("pHocKy", cboHocKy.Text),
+                    new ReportParameter("pNamHoc", cboNamHoc.Text)
+                };
+                reportViewer1.LocalReport.SetParameters(rptParams);
+                reportViewer1.RefreshReport();
+                // 5. Chỉnh chế độ hiển thị cho đẹp giống hình mẫu
+                reportViewer1.SetDisplayMode(DisplayMode.PrintLayout);
+                reportViewer1.ZoomMode = ZoomMode.Percent;
+                reportViewer1.ZoomPercent = 100;
 
-                // --- PHẦN CHỮ KÝ ---
-                int signRow = lastRow + 3;
-                ws.Cell(signRow, 6).Value = "........, Ngày.... tháng.... năm 20...";
-                ws.Cell(signRow, 6).Style.Font.Italic = true;
-
-                ws.Cell(signRow + 1, 2).Value = "PHỤ HUYNH HỌC SINH";
-                ws.Cell(signRow + 1, 6).Value = "GIÁO VIÊN CHỦ NHIỆM";
-                ws.Range(signRow + 1, 2, signRow + 1, 3).Merge();
-                ws.Range(signRow + 1, 6, signRow + 1, 8).Merge();
-                ws.Range(signRow + 1, 2, signRow + 1, 8).Style.Font.Bold = true;
-                ws.Range(signRow + 1, 2, signRow + 1, 8).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
-
-                // Tự động căn chỉnh độ rộng cột
-                ws.Columns().AdjustToContents();
-
-                // 2. Lưu và mở file
-                workbook.SaveAs(path);
-                Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
+                // 6. Làm mới và hiển thị
+                reportViewer1.RefreshReport();
+                pnlReportHost.Visible = true;
+                pnlReportHost.BringToFront();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Lỗi: " + ex.Message);
             }
         }
 
@@ -467,18 +431,22 @@ namespace QuanLyDiemTrungHoc.Forms
         {
             if (e.RowIndex < 0 || e.Value == null) return;
 
-            // Kiểm tra tên môn học ở dòng hiện tại
-            var tenMon = dgvKetQua.Rows[e.RowIndex].Cells["TenMon"].Value?.ToString();
+            // 1. Lấy tên môn học ở dòng hiện tại và chuyển về chữ thường để so sánh
+            var cellTenMon = dgvKetQua.Rows[e.RowIndex].Cells["TenMon"].Value;
+            if (cellTenMon == null) return;
+            string tenMon = cellTenMon.ToString().ToLower();
 
-            // Danh sách các môn tính bằng nhận xét
-            string[] monNhanXet = { "Giáo dục thể chất", "Giáo dục quốc phòng và an ninh", "Hoạt động trải nghiệm" };
+            // 2. Danh sách các cột điểm cần xử lý
+            string[] columnsToFormat = { "TX1", "TX2", "GK", "CK", "Tbm" };
 
-            if (monNhanXet.Contains(tenMon))
+            // Kiểm tra nếu cột hiện tại là cột điểm
+            if (columnsToFormat.Contains(dgvKetQua.Columns[e.ColumnIndex].Name))
             {
-                // Các cột cần chuyển đổi (TX1, TX2, GK, CK, Tbm)
-                string[] columnsToFormat = { "TX1", "TX2", "GK", "CK", "Tbm" };
-
-                if (columnsToFormat.Contains(dgvKetQua.Columns[e.ColumnIndex].Name))
+                // 3. ĐIỀU KIỆN: Chỉ 3 môn này mới hiện chữ "Đạt/Chưa đạt"
+                // Mình dùng .Contains để tránh lỗi sai lệch vài ký tự hoặc dấu phẩy
+                if (tenMon.Contains("thể chất") ||
+                    tenMon.Contains("trải nghiệm") ||
+                    tenMon.Contains("địa phương"))
                 {
                     if (double.TryParse(e.Value.ToString(), out double diem))
                     {
@@ -486,8 +454,17 @@ namespace QuanLyDiemTrungHoc.Forms
                         e.FormattingApplied = true;
                     }
                 }
+                // 4. MÔN QUỐC PHÒNG VÀ CÁC MÔN CÒN LẠI: Hiện số
+                else
+                {
+                    if (double.TryParse(e.Value.ToString(), out double diem))
+                    {
+                        // Làm tròn 1 chữ số thập phân cho các môn tính điểm
+                        e.Value = diem.ToString("N1");
+                        e.FormattingApplied = true;
+                    }
+                }
             }
         }
     }
-
 }

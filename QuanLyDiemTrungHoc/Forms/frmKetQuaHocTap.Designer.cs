@@ -62,6 +62,7 @@
             pnlFilterAdmin = new Panel();
             cboHocKy = new ComboBox();
             lblNamHoc = new Label();
+            pnlReportHost = new Panel();
             ((System.ComponentModel.ISupportInitialize)dgvKetQua).BeginInit();
             panel1.SuspendLayout();
             pnlFilterAdmin.SuspendLayout();
@@ -408,11 +409,21 @@
             lblNamHoc.TabIndex = 11;
             lblNamHoc.Text = "Năm học:";
             // 
+            // pnlReportHost
+            // 
+            pnlReportHost.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            pnlReportHost.Location = new Point(1, 181);
+            pnlReportHost.Name = "pnlReportHost";
+            pnlReportHost.Size = new Size(1003, 201);
+            pnlReportHost.TabIndex = 17;
+            pnlReportHost.Visible = false;
+            // 
             // frmKetQuaHocTap
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1006, 477);
+            Controls.Add(pnlReportHost);
             Controls.Add(pnlFilterAdmin);
             Controls.Add(panel1);
             Controls.Add(lblHocKy);
@@ -468,5 +479,6 @@
         private Label lblNamHoc;
         private ComboBox cboHocKy;
         private Button btnThoat;
+        private Panel pnlReportHost;
     }
 }
